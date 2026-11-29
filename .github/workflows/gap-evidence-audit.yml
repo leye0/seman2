@@ -1,0 +1,39 @@
+name: Offline gap evidence audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'superparser/scripts/gap_evidence_audit.py'
+      - 'superparser/scripts/test_gap_evidence_audit.py'
+      - '.github/workflows/gap-evidence-audit.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: superparser
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest scripts.test_gap_evidence_audit -v
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46160665707'
+          github-token: ${{ github.token }}
+          pattern: gap-*
+          path: ${{ runner.temp }}/frozen
+      - run: |
+          python -m scripts.gap_evidence_audit --campaign "$RUNNER_TEMP/frozen/gap-campaign-input" --results "$RUNNER_TEMP/frozen" --report "$RUNNER_TEMP/frozen/gap-campaign-report" --out "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gap-evidence-audit
+          path: ${{ runner.temp }}/evidence/
+          retention-days: 30
