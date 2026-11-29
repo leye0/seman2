@@ -1,0 +1,43 @@
+name: Existing inventory gap audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'superparser/scripts/gap_inventory_audit.py'
+      - '.github/workflows/gap-inventory-audit.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: superparser
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46325654556'
+          github-token: ${{ github.token }}
+          name: gap-evidence-audit
+          path: ${{ runner.temp }}/evidence
+      - run: |
+          echo "NLTK_DATA=$RUNNER_TEMP/nltk_data" >> "$GITHUB_ENV"
+          export NLTK_DATA="$RUNNER_TEMP/nltk_data"
+          python -m pip install -r requirements-canonical.txt 'nltk==3.9.2' 'spacy==3.8.7'
+          python -m pip install https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+          python -m nltk.downloader -d "$NLTK_DATA" wordnet
+          python -m scripts.install_role_resources "$RUNNER_TEMP/role-data"
+      - run: python -m scripts.gap_inventory_audit --evidence "$RUNNER_TEMP/evidence" --role-data "$RUNNER_TEMP/role-data" --out "$RUNNER_TEMP/result"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gap-inventory-evidence
+          path: ${{ runner.temp }}/result/
+          retention-days: 30
