@@ -1,0 +1,75 @@
+name: ACE native resource limits experiment
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'superparser/scripts/erg_resource_benchmark.py'
+      - '.github/workflows/erg-resource.yml'
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONPATH: superparser
+  PYTHONUNBUFFERED: '1'
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [baseline, expanded]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46160665707'
+          github-token: ${{ github.token }}
+          pattern: gap-*
+          path: ${{ runner.temp }}/frozen
+      - name: Install identical native tooling
+        run: |
+          python -m pip install -r requirements-canonical.txt
+          mkdir -p "$RUNNER_TEMP/erg"
+          cd "$RUNNER_TEMP/erg"
+          curl -fsSL --retry 3 https://sweaglesw.org/linguistics/ace/download/ace-0.9.34-x86-64.tar.gz -o ace.tar.gz
+          tar -xzf ace.tar.gz
+          echo "ACE_BIN=$(find "$PWD" -type f -name ace -executable -print -quit)" >> "$GITHUB_ENV"
+          curl -fsSL --retry 3 https://github.com/delph-in/erg/releases/download/2025/erg-2025-x86-64-0.9.34.dat.bz2 -o erg.dat.bz2
+          bunzip2 erg.dat.bz2
+          echo "ERG_GRAMMAR=$PWD/erg.dat" >> "$GITHUB_ENV"
+      - run: python -m scripts.erg_resource_benchmark --mode "${{ matrix.mode }}" --campaign "$RUNNER_TEMP/frozen/gap-campaign-input" --erg "$RUNNER_TEMP/frozen/gap-erg" --ace "$ACE_BIN" --grammar "$ERG_GRAMMAR" --out "$RUNNER_TEMP/result"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: erg-resource-${{ matrix.mode }}
+          path: ${{ runner.temp }}/result/
+          retention-days: 30
+  report:
+    needs: replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: erg-resource-*
+          path: ${{ runner.temp }}/results
+      - run: |
+          python -m pip install -r requirements-canonical.txt
+          python -m scripts.erg_resource_benchmark --mode compare --results "$RUNNER_TEMP/results" --out "$RUNNER_TEMP/report"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: erg-resource-comparison
+          path: ${{ runner.temp }}/report/
+          retention-days: 30
