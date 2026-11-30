@@ -1,0 +1,97 @@
+name: Novel-1000 Flash vs MiMo Pro vs Sonnet grammar comparison
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/novel-grammar-model-comparison.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  generate:
+    if: github.run_attempt == 1 && github.event.head_commit.message == 'Run bounded MiMo Pro and Sonnet grammatical comparison'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: pro
+            model: xiaomi/mimo-v2.6-pro
+          - label: sonnet
+            model: anthropic/claude-sonnet-4.6
+    env:
+      PYTHONPATH: superparser
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46522050440'
+          github-token: ${{ github.token }}
+          name: novel1000-parallel-grammar-packets
+          path: ${{ runner.temp }}/packets
+      - run: python -m unittest scripts.test_novel_mimo_compact scripts.test_novel_openrouter -v
+      - name: Run the same six-case reference and synthesis protocol
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          MODEL: ${{ matrix.model }}
+        run: |
+          python -m scripts.novel_mimo_compact --execute --model "$MODEL" --limit 6 --workers 2 --packets "$RUNNER_TEMP/packets" --out "$RUNNER_TEMP/result/reference" --stage reference
+          python -m scripts.novel_mimo_compact --execute --model "$MODEL" --limit 6 --workers 2 --packets "$RUNNER_TEMP/packets" --out "$RUNNER_TEMP/result/synthesis" --stage synthesize
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grammar-comparison-${{ matrix.label }}
+          path: ${{ runner.temp }}/result
+          retention-days: 30
+  audit:
+    needs: generate
+    if: github.run_attempt == 1 && github.event.head_commit.message == 'Run bounded MiMo Pro and Sonnet grammatical comparison' && success()
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PYTHONPATH: superparser
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46522050440'
+          github-token: ${{ github.token }}
+          name: novel1000-parallel-grammar-packets
+          path: ${{ runner.temp }}/packets
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46529259276'
+          github-token: ${{ github.token }}
+          name: novel1000-mimo-compact-pilot
+          path: ${{ runner.temp }}/flash
+      - uses: actions/download-artifact@v4
+        with:
+          name: grammar-comparison-pro
+          path: ${{ runner.temp }}/pro
+      - uses: actions/download-artifact@v4
+        with:
+          name: grammar-comparison-sonnet
+          path: ${{ runner.temp }}/sonnet
+      - name: Independent blind audit of all valid consolidations
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python -m scripts.novel_model_comparison --execute --packets "$RUNNER_TEMP/packets" --flash "$RUNNER_TEMP/flash" --pro "$RUNNER_TEMP/pro" --sonnet "$RUNNER_TEMP/sonnet" --out "$RUNNER_TEMP/audit"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: novel1000-grammar-model-comparison
+          path: ${{ runner.temp }}/audit
+          retention-days: 30

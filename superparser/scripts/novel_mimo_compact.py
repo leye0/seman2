@@ -97,13 +97,28 @@ def prepare(stage,source,evidence=None,reference=None,proposal=None):
     packet["evidence_indices"]=[[i,("native candidate" if i>=2 and stage=="synthesize" else n)] for i,n in enumerate(names)]
     return guide+"DATA:\n"+encode(packet),names
 
-def request(model,stage,body,key,max_tokens):
+PRICE_CAPS={
+    MODEL:{"prompt":0.30,"completion":1.0},
+    "xiaomi/mimo-v2.6-pro":{"prompt":0.60,"completion":1.5},
+    "anthropic/claude-sonnet-4.6":{"prompt":3.5,"completion":17.0},
+    "google/gemini-3.1-pro-preview":{"prompt":2.5,"completion":14.0},
+    "google/gemini-2.5-flash-lite":{"prompt":0.30,"completion":1.0},
+}
+
+def request_payload(model,stage,body,max_tokens,*,reasoning="off"):
+    if model not in PRICE_CAPS: raise ValueError("No approved model price cap")
     payload={"model":model,"messages":[{"role":"system","content":SYSTEM},{"role":"user","content":body}],
-             "temperature":0,"max_tokens":max_tokens,"reasoning":{"enabled":False},
+             "temperature":0,"max_tokens":max_tokens,
              "provider":{"require_parameters":True,"allow_fallbacks":False,
-                         "max_price":{"prompt":0.30,"completion":1.0}},
+                         "max_price":PRICE_CAPS[model]},
              "response_format":{"type":"json_schema","json_schema":{"name":"compact_grammar_"+stage,
                 "strict":True,"schema":schema(stage)}}}
+    if reasoning!="default":
+        payload["reasoning"]={"enabled":reasoning=="on"}
+    return payload
+
+def request(model,stage,body,key,max_tokens,*,reasoning="off"):
+    payload=request_payload(model,stage,body,max_tokens,reasoning=reasoning)
     req=Request(ENDPOINT,data=encode(payload).encode(),headers={"Authorization":"Bearer "+key,
         "Content-Type":"application/json"},method="POST")
     with urlopen(req,timeout=180) as resp: return json.load(resp)
@@ -116,6 +131,7 @@ def main():
     p.add_argument("--limit",type=int,default=6)
     p.add_argument("--workers",type=int,default=2)
     p.add_argument("--max-tokens",type=int,default=6000)
+    p.add_argument("--reasoning",choices=("off","on","default"),default="off")
     p.add_argument("--execute",action="store_true")
     a=p.parse_args()
     if not 1<=a.limit<=20 or not 1<=a.workers<=4 or not 1<=a.max_tokens<=8000: p.error("Pilot limits")
@@ -137,7 +153,7 @@ def main():
         tasks.append((c,body,names))
     a.out.mkdir(parents=True,exist_ok=True)
     print("PLAN",json.dumps({"stage":a.stage,"requests":len(tasks),"input_bytes":sum(len(b.encode()) for _,b,_ in tasks),
-                             "workers":a.workers,"reasoning":False,"max_tokens":a.max_tokens}),flush=True)
+                             "workers":a.workers,"reasoning":a.reasoning,"max_tokens":a.max_tokens}),flush=True)
     if not a.execute: return
     key=os.environ.get("OPENROUTER_API_KEY")
     if not key: raise RuntimeError("Missing secret")
@@ -146,7 +162,7 @@ def main():
         row={"case_id":c["case_id"],"source_sha256":c["source_sha256"],"stage":a.stage,"requested_model":a.model}
         start=perf_counter()
         try:
-            raw=request(a.model,a.stage,body,key,a.max_tokens)
+            raw=request(a.model,a.stage,body,key,a.max_tokens,reasoning=a.reasoning)
             row["response"]=raw
             choice=raw["choices"][0]
             if choice["finish_reason"]!="stop": raise ValueError("Incomplete completion: "+str(choice["finish_reason"]))
