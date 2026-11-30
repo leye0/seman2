@@ -356,6 +356,14 @@
       "rank": 2,
       "verdict": "perfect",
       "note": "Subject the deep grief with object relative which this scene had at first excited (past perfect, scene subject, grief object, at first modifier); quickly modifies main past gave way; coordinated rage and despair complement idiom give way to. Native v_psp_olr, had_aux and v_pst_olr; exact tree and MRS agree."
+    },
+    {
+      "case_id": "Q3-292",
+      "source_sha256": "6d85553508a04eb22d2cc2e750774a47ada2f6c390bd78c90f2c2ce5331599ed",
+      "reading_sha256": "9d0727e1d69acde0472da696a2b57fdd89574422b02d0728f23d53289afdf886",
+      "rank": 2,
+      "verdict": "perfect",
+      "note": "A meeting subject, nonrestrictive object relative which he anticipated with such joy (he subject, meeting object, with-PP attached to anticipate), main simple past turned with directional/result complement to bitterness. So modifies strangely, which modifies turn; MRS _so_x_comp ARG1 e22, _strange_a_to ARG1 e2, and native tree ADV(ADV so, ADV strangely). All overt grammatical structure represented."
     }
   ]
 }
