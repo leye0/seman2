@@ -5,7 +5,7 @@ are expanded to token candidates, not scored as conventional span precision.
 """
 import argparse
 from collections import Counter, defaultdict
-from hashlib import sha256, file_digest
+from hashlib import sha256
 import json
 from pathlib import Path
 from time import perf_counter
@@ -171,6 +171,7 @@ def audit_case(case, native, pb, totals, increments, inventory, evidence, srl=No
 
 
 def main():
+    from hashlib import file_digest
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("campaign","results","propbank","ace","grammar","out"):
         p.add_argument("--"+name,type=Path,required=True)

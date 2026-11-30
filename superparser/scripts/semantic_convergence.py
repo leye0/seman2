@@ -6,7 +6,7 @@ All native candidates and their scores remain visible; no production rules.
 """
 import argparse
 from collections import Counter, defaultdict
-from hashlib import sha256, file_digest
+from hashlib import sha256
 import json
 from pathlib import Path
 from time import perf_counter
@@ -66,6 +66,7 @@ def provider(a):
     if a.mode in ("hanlp","allen"):
         {"hanlp":srl,"allen":allen}[a.mode](a,sample,m)
         return
+    from hashlib import file_digest
     from seman_parser import Parser
     from seman_parser.native_graph import native_graphs
     for path,expected in ((a.ace,"4e3726a9e017d1e3eaa99fb89b873dfeaac3c0c0bd1989927cef6c42421f57ca"),
