@@ -338,6 +338,168 @@
       "rank": 1,
       "verdict": "perfect",
       "note": "Past told with subject he, recipient me and that-clause; then temporal modifier. Would commence with he subject, his narrative object, next day temporal NP; when I should be at leisure temporal subordinate to embedded clause, modal should and locative predicative complement. Valid temporal clause attachment rather than forcing nominal relative. Native derivation and MRS cover whole."
+    },
+    {
+      "case_id": "Q3-654",
+      "source_sha256": "0bb214389b5fcb60531544271d3c1f949acf8c0db6383c130e14a444ce538963",
+      "reading_sha256": "effbc7a35562f3dbbc009a7b402980599ac486e4eeb1fe22f9692011bcfe8a2a",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Relative fragment licensed by cl_rel-frg_c, past copula, true predicative adjective and degree enough. Context supplies antecedent; no invented antecedent."
+    },
+    {
+      "case_id": "Q3-281",
+      "source_sha256": "f2d623fbb9172e9517271814422b21ea05765ddf4cd9b0fae7ffb51f6f47ea69",
+      "reading_sha256": "69576f140f9360d4b72fd1b789d488b15088e48b950b23db6312355fd42e2dd8",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Good is represented as sentential adverb rather than adjective in the greeting; my sister is vocative, not a coordinated nominal.",
+      "category": "lexical_category"
+    },
+    {
+      "case_id": "Q3-749",
+      "source_sha256": "2472d47070a852e40ebb9b51a852c55c50c865401a1c584f7032d774abf19350",
+      "reading_sha256": "903c50dd76e45a86492e5267540658a4dbe69661b7cb2ccfeeffd26a9097f462",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Inverted conditional is recognized, but slipped is reduced passive relative on us rather than coordinated verb with we as subject; cable becomes appositional.",
+      "category": "coordination"
+    },
+    {
+      "case_id": "Q3-188",
+      "source_sha256": "9f44502a8482eeb9dd2ec3405083930c27b55c7bcaacf81c2ff05f8d93e012d6",
+      "reading_sha256": "662ebcae54476de49394d21a032227e97c689d2bd7536b1b7fdda54b0e9b2dfe",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "While clause is attached to reporting verb continued (h4 qeq h30) rather than the proposed return in split quotation.",
+      "category": "reported_speech"
+    },
+    {
+      "case_id": "Q3-674",
+      "source_sha256": "45541ace51ff8034d92a818007d0d8a163047506a8a436f386a59bbf82b52598",
+      "reading_sha256": "7c9fb5a12e761d6d7356dfc94be2b9d4d0acd6c19654d4ab71b1ca0000235b2f",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Destination to a corner modifies coffin rather than following event; where attaches to remember instead of the location antecedent.",
+      "category": "attachment"
+    },
+    {
+      "case_id": "Q3-333",
+      "source_sha256": "fdc270dc37d3cd7bbda56935717f8d8a12ddf1289736dfa38dc64ccdb817ce56",
+      "reading_sha256": "27518b1c792a6f3ccf09d5fc44f516dcb63ddf3c0069aed9512fb5287bbb3ef3",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Uncountable remissness receives NNS and NUM pl on x28; wrong noun number. Murdering also lacks overt control linkage to fiend.",
+      "category": "morphology"
+    },
+    {
+      "case_id": "Q3-325",
+      "source_sha256": "8f89fe9dad452d477c9937644a1c64498d0b9752c7883977bf53cf09caad0350",
+      "reading_sha256": "b45bddc31013d379c03da09e63c363fbd40cd36d773bbf5d88c2949ced4bd7d9",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Road subject of ran; by side of lake; relative with lake as permissible antecedent; past became with comparative narrower; temporal as clause and approach object."
+    },
+    {
+      "case_id": "Q3-828",
+      "source_sha256": "9f736f5b842dc56b4553829f562d6f9810011bd2d713c49a8bf0051360617263",
+      "reading_sha256": "521aca367548d9b17f56e4f0150ef2bfa29edd2eba8c7420ec5ac70164c7b398",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Past active opened, I subject, possessive plural eyes object, at once modifies opening."
+    },
+    {
+      "case_id": "Q3-953",
+      "source_sha256": "6e0c26bc56fe6f4a6c50da20973bb51dd0a09c5855ae11469323756f5bfa7048",
+      "reading_sha256": "e6b5f4a8725ecb536b7d6bfd03f9f016165a8c447b4d2b23a052dc3c999e07b9",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Oh represented as adverb scoped over answer rather than quoted speech content; answer ARG2 unbound.",
+      "category": "reported_speech"
+    },
+    {
+      "case_id": "Q3-405",
+      "source_sha256": "6c1b97c5af9c28e262df1ab130e11e1cdff91bd257a3f8ac17c449bdb2b72d8b",
+      "reading_sha256": "9a48ad7e252b44f7d3b2926622bd4a10e4f2f29b02e00c21f54ea1fc5ac63977",
+      "rank": 1,
+      "verdict": "unverified",
+      "note": "Surface clause and NP coordination recognized; idiomatic elliptical emphasis and no mistake requires further adjudication."
+    },
+    {
+      "case_id": "Q3-503",
+      "source_sha256": "cadb8706a3b483965e5d4896051cd347e03495295162cb3ff98fad6e42360c09",
+      "reading_sha256": "8441a1391d8f1ed0ea3c5d38c2dbbebb8c745db8e0e1111ed4a77a710fe3e67f",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Past gain and desire; object relative without overt relativizer, desire object identical to resignation, indeed modifies gain."
+    },
+    {
+      "case_id": "Q3-666",
+      "source_sha256": "7cf982bea195f891801ea620fe1656e82d59743fb7088b2b7de1d8751f301258",
+      "reading_sha256": "8c09206f84301b1ab97fa5dadd3efe3ccc69213a2af3099d45497b268f495af5",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Present singular comes and before my eyes; coordinated passive all things are blotted out, temporal for a time in second clause, out of remembrance."
+    },
+    {
+      "case_id": "Q3-18",
+      "source_sha256": "6a833fd3b798463045b6a6b5e892b27357b0052c819c8b171c0bfcb9c6b4e752",
+      "reading_sha256": "9850bfc0edfe69ca0c8ab0eee95b4e5a7d34d8f56fd3e66bbf5f588689ae2a96",
+      "rank": 1,
+      "verdict": "unverified",
+      "note": "Fronted locative predication versus native auxiliary ellipsis representation; requires adjudication."
+    },
+    {
+      "case_id": "Q3-350",
+      "source_sha256": "695ccb776bbc0f8bb376546ac5aabfef88ef9f13bddeed6054a2c1334779702d",
+      "reading_sha256": "bfc6605d07745e29ea21368753f58c011527f0b9b4148b3425d9543410edbe1e",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Temporal day adjunct, mother subject, coordinated clauses; passive fever accompanied by symptoms and attendant looks prognosticated worst event, superlative degree."
+    },
+    {
+      "case_id": "Q3-456",
+      "source_sha256": "70ef5bea3566ad3337ec7a67ce34059855b3ceec766a36ab716b8bd4ef0a7f66",
+      "reading_sha256": "b62a11b5c1720495ab3aa4661c1f4ce8430f12176d09967d8a5534786c1ced08",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Subject of keeping unlinked to captain, despite reflexive himself and controlled supplementary participle.",
+      "category": "control"
+    },
+    {
+      "case_id": "Q3-871",
+      "source_sha256": "cc76c0da3775a0d780d246d1e677be144b9d573d153d7fa40c918b7b9e600829",
+      "reading_sha256": "366fdbe5529160e3f7fc0555a614d0e054a8cda064d9c97eadc8025ac9ef1a38",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Know with regret plus embedded wh question with present perfect bring; two direct wh questions, subject you; ask me controls do and what is do object. All three clauses retained."
+    },
+    {
+      "case_id": "Q3-100",
+      "source_sha256": "e32c8b16607f2eca82ffe466bf94f69422d2373836faae9bb794c6173bb2d478",
+      "reading_sha256": "ead29e2c76c228f46cf3e9a5ad73572a3d7d07262e04e909b044067a3ec1e9dd",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "My pet is vocative, not copular complement; purpose to see you should modify coming, not life.",
+      "category": "vocative"
+    },
+    {
+      "case_id": "Q3-491",
+      "source_sha256": "525681acfbd5e48de64ee1c5b4b9c471d420344e1370d9fa0604458a35b83929",
+      "reading_sha256": "b081548eaeac03f8bb593b3d4eb8aadfe07dbdd1d78bc497393164772a2ee601",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Split quoted speech not connected to reply; shipmate vocative and conditional so misrepresented.",
+      "category": "reported_speech"
+    },
+    {
+      "case_id": "Q3-668",
+      "source_sha256": "283f7529565c5b9486fb438457e3f389830836dd3c66422b059ae13308a1b05a",
+      "reading_sha256": "d018f29559d33dd3e569f54ac24f22cfbda5f18b080b4c8ad171c02ce342515a",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Said takes only well fragment, leaving reported would-I question structurally independent.",
+      "category": "reported_speech"
     }
   ],
   "alternative_reviews": [
