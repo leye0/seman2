@@ -127,7 +127,8 @@ def prompt(stage,source,evidence=None,reference=None,proposal=None):
 def request(model,stage,body,key,max_tokens):
     payload={"model":model,"messages":[{"role":"system","content":SYSTEM},{"role":"user","content":body}],
              "temperature":0,"max_tokens":max_tokens,
-             "provider":{"require_parameters":True,"allow_fallbacks":False},
+             "provider":{"require_parameters":True,"allow_fallbacks":False,
+                         "max_price":{"prompt":0.30,"completion":1.0}},
              "response_format":{"type":"json_schema","json_schema":{"name":"grammar_"+stage,
                  "strict":True,"schema":schema(stage)}}}
     req=Request(ENDPOINT,data=json.dumps(payload).encode(),headers={"Authorization":"Bearer "+key,
