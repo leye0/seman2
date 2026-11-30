@@ -1,0 +1,58 @@
+name: Novel-1000 paired grammatical fallback replay
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'superparser/scripts/novel_fallback_replay.py'
+      - 'superparser/scripts/test_novel_fallback_replay.py'
+      - 'superparser/research/novel_grammar_review/**'
+      - '.github/workflows/novel-fallback-replay.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: superparser
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46342891990'
+          github-token: ${{ github.token }}
+          name: native-erg-novel1000
+          path: ${{ runner.temp }}/baseline
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46492418029'
+          github-token: ${{ github.token }}
+          name: novel1000-retry-verdicts
+          path: ${{ runner.temp }}/retry
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46494342322'
+          github-token: ${{ github.token }}
+          name: novel-yy-augmented
+          path: ${{ runner.temp }}/yy
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46492946426'
+          github-token: ${{ github.token }}
+          name: novel1000-syntax-agreement
+          path: ${{ runner.temp }}/syntax
+      - run: |
+          python -m unittest scripts.test_novel_fallback_replay -v
+          python -m scripts.novel_fallback_replay --baseline "$RUNNER_TEMP/baseline/erg-full" --retry "$RUNNER_TEMP/retry" --yy "$RUNNER_TEMP/yy" --syntax "$RUNNER_TEMP/syntax" --out "$RUNNER_TEMP/report"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: novel1000-fallback-comparison
+          path: ${{ runner.temp }}/report
+          retention-days: 30
