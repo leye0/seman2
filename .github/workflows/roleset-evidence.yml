@@ -1,0 +1,57 @@
+name: Contextual PropBank roleset evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'superparser/scripts/roleset_evidence.py'
+      - 'superparser/scripts/test_roleset_evidence.py'
+      - '.github/workflows/roleset-evidence.yml'
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONPATH: superparser
+  PYTHONUNBUFFERED: '1'
+  OMP_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: propbank/propbank-frames
+          ref: ccafedadc65bbb73e8b0dfff47ade8bf4ae7db3e
+          path: external-propbank
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46160665707'
+          github-token: ${{ github.token }}
+          name: gap-campaign-input
+          path: ${{ runner.temp }}/campaign
+      - name: Install pinned WSD and lexical runtime
+        run: |
+          echo "NLTK_DATA=$RUNNER_TEMP/nltk_data" >> "$GITHUB_ENV"
+          export NLTK_DATA="$RUNNER_TEMP/nltk_data"
+          python -m pip install 'torch==2.8.0' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements-wsd.txt -r requirements-canonical.txt 'spacy==3.8.7'
+          python -m pip install https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+          python -m nltk.downloader -d "$NLTK_DATA" wordnet
+          python -m scripts.install_role_resources "$RUNNER_TEMP/roles"
+          python -m unittest scripts.test_roleset_evidence -v
+      - run: python -m scripts.roleset_evidence --campaign "$RUNNER_TEMP/campaign" --propbank external-propbank --role-data "$RUNNER_TEMP/roles" --out "$RUNNER_TEMP/result"
+      - run: cp external-propbank/LICENSE "$RUNNER_TEMP/result/PROPBANK_LICENSE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contextual-roleset-evidence
+          path: ${{ runner.temp }}/result
+          retention-days: 30
