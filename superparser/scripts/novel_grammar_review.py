@@ -63,6 +63,15 @@ def run(native_dir,ledger_path,out):
         if r["case_id"] in reviews:
             raise ValueError("Duplicate review")
         reviews[r["case_id"]]=r
+    alternatives={}
+    for r in ledger.get("alternative_reviews",[]):
+        key=(r["case_id"],r["rank"])
+        if key in alternatives or r["rank"]<=1 or r["verdict"] not in VERDICTS or not r["note"].strip():
+            raise ValueError("Invalid alternative review")
+        alternatives[key]=r
+    matched_alternatives=set()
+    any_perfect=0
+    alternative_only=0
     counts=Counter({v:0 for v in VERDICTS})
     reasons=Counter()
     categories=Counter()
@@ -79,7 +88,20 @@ def run(native_dir,ledger_path,out):
             reasons[reason]+=1
             if matched and review.get("category"):
                 categories[review["category"]]+=1
-            records.append({"case_id":cid,"source_text":c["source_text"],
+            verified=[]
+            for reading in c["whole"]["results"]:
+                key=(cid,reading["native_rank"])
+                alt=alternatives.get(key)
+                if alt:
+                    if alt["source_sha256"]!=c["whole"]["source_sha256"]:
+                        raise ValueError("Alternative source drift")
+                    if alt["reading_sha256"]==reading_digest(reading):
+                        verified.append(alt)
+                        matched_alternatives.add(key)
+            alternative_perfect=any(r["verdict"]=="perfect" for r in verified)
+            any_perfect+=v=="perfect" or alternative_perfect
+            alternative_only+=v!="perfect" and alternative_perfect
+            records.append({"alternative_reviews":verified,"case_id":cid,"source_text":c["source_text"],
                 "source_sha256":c["whole"]["source_sha256"],"verdict":v,"reason":reason,
                 "native_status":c["whole"]["status"],"n_results":c["whole"]["n_results"],
                 "first_reading_sha256":reading_digest(c["whole"]["results"][0]) if c["whole"]["results"] else None,
@@ -91,9 +113,13 @@ def run(native_dir,ledger_path,out):
     report={"manifest_sha256":MANIFEST,"cases":1000,"rank_one_verdicts":dict(counts),
             "reasons":dict(reasons),"reviewed_error_categories":dict(categories),
             "matched_reviews":reasons["preliminary_review"],
+            "matched_alternative_reviews":len(matched_alternatives),
+            "unmatched_alternative_reviews":len(alternatives)-len(matched_alternatives),
+            "cases_with_reviewed_perfect_reading":any_perfect,
+            "cases_with_perfect_alternative_but_no_perfect_rank_one":alternative_only,
             "verified_perfect_lower_bound_under_current_review":counts["perfect"]/1000,
             "review_status":"preliminary single-reviewer judgments, not independently certified",
-            "interpretation":"Unverified is not a failure or success; no full-corpus accuracy estimate. First reading only; no oracle union."}
+            "interpretation":"Unverified is not a failure or success; no full-corpus accuracy estimate. Rank-one verdicts primary; individually reviewed whole alternatives separate; no oracle union."}
     out.mkdir(parents=True,exist_ok=True)
     (out/"summary.json").write_text(json.dumps(report,indent=2)+"\n")
     with (out/"cases.jsonl").open("w") as f:

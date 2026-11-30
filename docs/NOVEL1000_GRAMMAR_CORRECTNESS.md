@@ -42,3 +42,13 @@ silently transfer old verdicts to new outputs.
 
 Historical legacy completeness, 957 native-covered cases and all SRL/WSD
 metrics remain secondary diagnostics, not the primary accuracy score.
+
+## Second review batch
+
+Extended the fixed sequence through 40 source units (one native no-result,
+39 inspected rank-one readings). Added exact whole-reading alternative
+reviews for Q3-290 rank 10 and Q3-341 rank 2. The primary metric remains
+rank one; a perfect alternative does not change a rank-one verdict.
+A structurally admissible ambiguous attachment is not automatically wrong.
+The alternative count is a lower bound on individually reviewed readings,
+not an exhaustive search of all candidates. New verdicts remain preliminary.

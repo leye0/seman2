@@ -4,7 +4,7 @@
   "baseline_run": 46342891990,
   "baseline_artifact": 15343551188,
   "reviewer": "single model reviewer, preliminary",
-  "method": "Fixed hash order grammar-review-v1; first 16; source and native rank-one tree/MRS inspection, derivation checks for positive judgments. Not blind or independently adjudicated. Alternative notes are local diagnostics, not whole-reading acceptance.",
+  "method": "Fixed hash order grammar-review-v1; first 40 source units, including one no-result automatically counted. Source and native rank-one tree/MRS inspection, derivation checks for positive judgments. Not blind or independently adjudicated. Whole alternative judgments are separately bound to exact reading hashes.",
   "reviews": [
     {
       "case_id": "Q3-726",
@@ -143,6 +143,219 @@
       "rank": 1,
       "verdict": "perfect",
       "note": "Three finite declaratives linked by semicolon and and; tone/expressed/indifference with possessives and entire modifier; she/addressed/me/in English; voice/struck/me/as one; relative that I had heard (past perfect, object one) with during my sufferings modifying heard. Native cl-cl_runon_c, cl-cl_crd-t_c, relative construction and MRS links agree."
+    },
+    {
+      "case_id": "Q3-998",
+      "source_sha256": "098f0d8e140d3d85dab2de5623246462590508f6cf93f8a829f4e6a9783ab4f5",
+      "reading_sha256": "fa4fba0a31e8478e387e06a9b464292cf37bc0d512ea6ff42bed18a9f47b765b",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Adjectival answer fragment True (j_frg_c), declarative copula with possessive nominal predicate, two wh copular questions with inversion and coordinated uncles/aunts, negative imperative imagine with object me and predicative ignorant of their condition. Derivation and MRS preserve all five units; unspecified subject of True is context-dependent, not an error."
+    },
+    {
+      "case_id": "Q3-479",
+      "source_sha256": "5c28d563c63ead7629d04202129ad3bd59858f611bd6a43941a14f561318a8da",
+      "reading_sha256": "10d865c1b782142f71002eaa8be53210bdbd6cae557fde5e6eec8ce66229d891",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Nor coordinates a breath of air moving with a sound, not a nominalized moving inside the of-complement with sound. Rank one also leaves move subject unbound and attaches of the surf to breath rather than the demonstrative that.",
+      "category": "coordination"
+    },
+    {
+      "case_id": "Q3-727",
+      "source_sha256": "f2a3fa56ba27c7bea0866f653f1077063208ba23a70543eaf5e60d99b5c33dd8",
+      "reading_sha256": "5d443973e9f92ad504faa635c8b49c2a84aa236364847b085e9c3b5826d326b4",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Quoted adjective fragment licensed by j_frg_c; cried simple past with inverted subject the squire, v_inv-quot_dlr/v_cp-frag_dlr, cry ARG1 squire and ARG2 handle resolves to fragment. Context supplies implicit ready subject. Native unknown fragment wrapper does not erase the adjective."
+    },
+    {
+      "case_id": "Q3-383",
+      "source_sha256": "58d8db24d67019fa3647fd5818d27297a4fa5440716d477e08a678e6b64fdc5c",
+      "reading_sha256": "1c9ee9acb3fb93074c23b986811455e67664cb33fa1df011a72b92a17329f8df",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Quoted address/question is analyzed as direct object Mr Silver of ask, with sir apposed; quotation content is not represented as speech. The holding-out adjunct has no anchored subject (I); native hold ARG1 i33.",
+      "category": "reported_speech"
+    },
+    {
+      "case_id": "Q3-679",
+      "source_sha256": "7538f02ba548d48d52fbb6fbc2d87caa11e50d597e00589a4a18f0451a31e656",
+      "reading_sha256": "2067f86347bf7374a87384ec4256479818d560bff9e1182073f6429c20a3a4dd",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Title-name subject Mr Bennet (np-hdn_ttl-cpd_c), made finite past active (v_pst_olr), no answer direct object with negative determiner no; MRS make ARG1 named Bennet, ARG2 answer, no_q scoped to answer."
+    },
+    {
+      "case_id": "Q3-899",
+      "source_sha256": "8830825d8338070f2d555d4ce4b02292e5af51b30034f7a3444b33fa65297377",
+      "reading_sha256": "047a4e62c199971a80fe104ae2b6cb53d74b3e40872208952db45b450ca3f4ba",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "My dear is a vocative, not the nominal subject apposed to your father; MRS spare ARG1 x10 (dear) instead of father x11. The rest includes correctly recognized tag question, not sufficient for whole correctness.",
+      "category": "vocative"
+    },
+    {
+      "case_id": "Q3-341",
+      "source_sha256": "21acd198e7506c68e70d13437f1a7d9bc7415245a041d977305d5ef2b76e26c6",
+      "reading_sha256": "74a318b6081a232c08b808b8c2f37ece005474282b980d9c944560427b1a90a8",
+      "rank": 1,
+      "verdict": "unverified",
+      "note": "Quickly attaches to excited in rank one rather than gave way. Both attachments are grammatically possible in isolation, although at first contrasts naturally with quickly gave way. Do not reject rank one without context. Rank two fully represents the latter reading."
+    },
+    {
+      "case_id": "Q3-978",
+      "source_sha256": "d8447cbd9b7c0dd8a2b1687a432031b4d1c32ee15f31f5671a80ffd41a005a9b",
+      "reading_sha256": "a30a5e0af0e7a49a9225d6dde8959199a4a10837ce03bc38b45ca5dc2b6c14c0",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Polar question with inverted present copula, demonstrative subject that, possessive nominal predicate his design; in settling here modifies design, gerund licensed by vp_np-ger_c, here spatial adjunct; no overt subject of gerund is manufactured. Question derivation hd_yesno_c and MRS agree."
+    },
+    {
+      "case_id": "Q3-947",
+      "source_sha256": "0749ca49f840a6660b81135155b836ba3780fdeb2ffdeb07fb98d2df9dd7bdfa",
+      "reading_sha256": "6d1033e5720f4992a9247872195cfdddd5be75e1dd3def7fcea7b64dff618da1",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Very low is fronted predicative adjective and still temporal adverb. Native tree instead makes very low ADV and still predicative AP, MRS still ARG1 it and low modifies still event.",
+      "category": "predicative_structure"
+    },
+    {
+      "case_id": "Q3-408",
+      "source_sha256": "23e49ca9c3d7ba2d7c77c45f39944d91d6667febf104496e1481be3ca3c1d926",
+      "reading_sha256": "25f0557799a2ccf44542bee49ed314e59a7dbd6f100166283ab59aee497e6cdd",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Sir is a vocative, not proper name; the resumed quotation upon my word I dare not is content of said, not an independent conjoined assertion. Native say ARG2 only refers to Sir fragment.",
+      "category": "reported_speech"
+    },
+    {
+      "case_id": "Q3-421",
+      "source_sha256": "e5ebc8acb09e5f1ab7a1d32da147f3e067ab6ac212bfef8eebc3e8593569554c",
+      "reading_sha256": "adeddfb390a8a17e2645c92698e80beb62059098d734af1f05c626964cf73311",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Quoted finite past copular predication Israel/Flint's gunner with possessive Flint; reporting clause inverted Gray subject of said (v_inv-quot_dlr, past); say ARG2 qeq quoted copula; hoarsely adverb modifies say despite generic-adverb lexical fallback. Both clauses and punctuation represented."
+    },
+    {
+      "case_id": "Q3-950",
+      "source_sha256": "b7425149ab63d5547748fe6d8929b5a75edd848b2a1cc4f295bb4762095d6560",
+      "reading_sha256": "f10dae1815c312d51831c6dfa3dafc35ba0e8202ba04e466bdab58c47a073f1c",
+      "rank": 1,
+      "verdict": "unverified",
+      "note": "Coordination of three past VPs with shared I, particle plucked up, directional PP and where-relative are recovered. Participial adjuncts propped and talking have unbound native participants; need adjudicate syntactic licensing and whether the explicit grammatical subject relation is missing before full verdict."
+    },
+    {
+      "case_id": "Q3-545",
+      "source_sha256": "936a4ef5b763de6cc3bf800876bf5c78bb1d92dfd1e8d9511764dfad369b36f7",
+      "reading_sha256": "990dcd2aa77e81cd33c67ac2afaf81ed76a83dd3bba46aea4abef3e7376abe87",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "With what speed and silence I could manage is a free relative denoting available speed/silence; native nominalization of an embedded wh-question (could SF ques) does not represent that nominal referent. Destination to the more open portion attaches to the entire coordination rather than specifically crawl.",
+      "category": "clause_structure"
+    },
+    {
+      "case_id": "Q3-173",
+      "source_sha256": "2fbcbd27d3aedc5b83ce6e70fb5a73c21ecbf976860f48435400459c1ec81880",
+      "reading_sha256": "812545885942c9e5de7d4d202f62034f777f2c0387dd9e5d054262e047664daa",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Quoted exclamation is content of added; native add ARG2 unbound and and coordinates add event with quoted event, treating it as independent narration instead of reported speech.",
+      "category": "reported_speech"
+    },
+    {
+      "case_id": "Q3-458",
+      "source_sha256": "9710bc57b0fb349785ddcdf02928556eade30d54560b9d96d55c75dee652ff57",
+      "reading_sha256": "804cb33455cb3a487b375e7eece66a57cf5f1602bf5d74068594b7b0fcc2417b",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Returned the doctor is inverted reporting clause; native return is transitive with doctor object. There's is existential contraction, not locative there plus possessive apostrophe. Preserve the dialectal agreement and missing relative marker rather than normalizing them.",
+      "category": "reported_speech"
+    },
+    {
+      "case_id": "Q3-53",
+      "source_sha256": "fa2d438f6fae06c67ce2e876eaf2efb114856c6304d4ccf11119adb47b3b1af4",
+      "reading_sha256": "599cfc5488cd3d6cb70f6411a847aea5f7ca1efaafeaba7a012889dfaef56052",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Elliptical negative future passive question, native will_aux_neg_3_u, be_c_be, v_pas_odlr and qmark_pct; context-dependent omitted subject, not a fabricated pronoun. Down modifies smooth; said I inverted simple-past reporter (v_inv-quot_dlr), speech handle resolves to negative fragment."
+    },
+    {
+      "case_id": "Q3-167",
+      "source_sha256": "fea088254f0ae7bd5ec0a28a3e948691b0ca471eb933cedfa0b86f2ece1d5269",
+      "reading_sha256": "70d17d6caf3133f682dc9e70fdacd772db13dfc780abaae0618fe84512524eba",
+      "rank": 1,
+      "verdict": "unverified",
+      "note": "Apposition wife of Mr Collins, past copula and participial modifier humiliating picture recovered. Most in a most humiliating picture is an intensifier; native superl predicate may overstate comparative degree. Review lexical degree distinction before whole verdict."
+    },
+    {
+      "case_id": "Q3-434",
+      "source_sha256": "3f50d5faf353d4f828ff11293ff1cb1cb0ea95d520a14e199d9c37d5f63e5810",
+      "reading_sha256": "7dca807e86449fdb4f2dd36da7f279c907203c00adcab223aef40469a585b0ea",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Discourse-initial and, he subject, nodded simple past active, his head direct object, in my direction and carelessly both modify nod event; title-free possessives and punctuation preserved. Derivation cl_cnj-frg_c and v_pst_olr."
+    },
+    {
+      "case_id": "Q3-293",
+      "source_sha256": "8e38d86ef61b089d20e013019f194421cff70878a8e0c323b76e16cdb18fc8b4",
+      "reading_sha256": "4ff11190c6385c653b2a480f8b28ee308213f760e67a930175d1ea4b7b50f8f3",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Two finite past clauses coordinated with and; he subject of meant and controls infinitival please, whose implicit object is licensed; second he subject of tormented and me direct object. Native cl-cl_crd-t_c, both v_pst_olr, MRS shared subject within first clause."
+    },
+    {
+      "case_id": "Q3-684",
+      "source_sha256": "a059706f4261c0aabb99cf1dc802e98ccc021fccbf4a4fb5502e414d701b5a56",
+      "reading_sha256": "a3e841294eb7756578fd153e058b456f8321ffb11825b4312b212e4b7fad9e55",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Extraposed relative that could justify the hopes of his sister modifies negative indefinite subject nothing. Native justify ARG1 x9 is generic entity spanning predicate and relative, distinct from nothing x3; no antecedent relation to nothing.",
+      "category": "relative_attachment"
+    },
+    {
+      "case_id": "Q3-939",
+      "source_sha256": "2f6d136f8df21f4980959430f2bd72830c97ae537b419a065028b00c4a495297",
+      "reading_sha256": "69a112d824e783c20d9ad8700432caa8589aadc6a0d84be17ebbefa1c35647ab",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Blandly is a proper name, subject with emphatic himself. All ten treat Blandly as adverb, himself as nominal head, coordinate nominal entities rather than found/got VPs. No valid reading among ten for this error.",
+      "category": "lexical_category"
+    },
+    {
+      "case_id": "Q3-292",
+      "source_sha256": "6d85553508a04eb22d2cc2e750774a47ada2f6c390bd78c90f2c2ce5331599ed",
+      "reading_sha256": "92020580456cb588d85b0332c3b43f9cbb075d5b72ec668ada1ca21fcdcabcd0",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "So is degree modifier of strangely (so strangely), not sentential assertion so truly. Native so_adv3, _so_a_truly ARG1 scope handle over turn rather than degree attachment to strangely.",
+      "category": "attachment"
+    },
+    {
+      "case_id": "Q3-519",
+      "source_sha256": "d8383f3cd136fb7a9a5ea1622180fc523e6c89fd3649628d1766c538e75d2b29",
+      "reading_sha256": "3381c45b328fd45462aa32930776a483f4e5e5810a776f35d36e1ea0c7682f5e",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Past told with subject he, recipient me and that-clause; then temporal modifier. Would commence with he subject, his narrative object, next day temporal NP; when I should be at leisure temporal subordinate to embedded clause, modal should and locative predicative complement. Valid temporal clause attachment rather than forcing nominal relative. Native derivation and MRS cover whole."
+    }
+  ],
+  "alternative_reviews": [
+    {
+      "case_id": "Q3-290",
+      "source_sha256": "0dcca3ac09527948b3fc7c9c891335c0ebf06dcb51a2842755cc6b2096c55f7f",
+      "reading_sha256": "0f1c74a20a8f44d87b69e926e8b7b7d7f45448e8b8ab58ab0ab8e3fae6e2292d",
+      "rank": 10,
+      "verdict": "perfect",
+      "note": "By degrees and after the morning's dawn both modify came event e2. Fronted PP combination, possessive morning's dawn, subject mass noun sleep, intransitive simple past came. Native pp-pp_mod_c and v_pst_olr; all words and punctuation represented."
+    },
+    {
+      "case_id": "Q3-341",
+      "source_sha256": "21acd198e7506c68e70d13437f1a7d9bc7415245a041d977305d5ef2b76e26c6",
+      "reading_sha256": "402a3995b486cc6a01a3d6e86160e99ab79f188421deeed5dd75130f778f71ef",
+      "rank": 2,
+      "verdict": "perfect",
+      "note": "Subject the deep grief with object relative which this scene had at first excited (past perfect, scene subject, grief object, at first modifier); quickly modifies main past gave way; coordinated rage and despair complement idiom give way to. Native v_psp_olr, had_aux and v_pst_olr; exact tree and MRS agree."
     }
   ]
 }
