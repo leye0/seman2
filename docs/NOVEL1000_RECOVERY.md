@@ -39,3 +39,26 @@ response has no native analysis. All attempts are retained, no native
 reading filtered or reranked. Default behavior unchanged. Dedicated full
 1000-source replay checks coverage, exact reviewed verdicts, transitions
 and preservation of previously covered first readings.
+
+## Full replay and follow-up
+
+Run 46492418029 verified 964/1000 native covered (7 recoveries), zero
+coverage loss and zero changed first readings among the 957 previously
+covered. The provisional first-reading verdict count remained 13 perfect
+on that ledger revision. Q3-112, Q3-550 and Q3-489 exhausted the retry's
+10-second unpack budget; the first two had recovered in the earlier
+standalone expanded-memory run. The opt-in second attempt now defaults
+to max(initial timeout, 20); the first attempt and all existing covered
+readings are unchanged by policy. Full replay is triggered again.
+
+Run 46494342322: independent full spaCy YY input recovered three original
+failures but lost ten initially covered cases in the 107-case sample;
+augmented native lattice recovered two original failures without coverage
+loss. Native YY control recovered none. Do not replace default tokenization.
+Reviewed Q3-297 and Q3-991 first readings from both augmented and spaCy
+artifacts are preliminarily perfect (separate exact hashes in yy.json).
+Q3-97 spaCy YY first reading is opaque and not a correction.
+
+HanLP suggestion audit: Q3-325 rank 2 is a regression from a reviewed
+perfect first reading; Q3-519 rank 2 is another acceptable whole reading.
+Six additional suggested readings remain imperfect. No automatic ranking.

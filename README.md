@@ -18,7 +18,7 @@ with Parser("/path/to/erg.dat", executable="/path/to/ace") as parser:
 
 `parse(text)` handles a single exact utterance. `parse_paragraph(text)` retains spans relative to the original paragraph; component spans are relative to their unit, MRS offsets relative to the corresponding input. `research.verbnet_lr.gutenberg_novels.analysis_units` exposes source units from cleaned books, including original book offsets. The name of this historical package is kept for source compatibility, not to imply VerbNet supplies grammar. Source hypotheses are not validated semantic edges.
 
-Explicit `--resource-retry` / `parse_paragraph(..., resource_retry=True)` retries only native zero-result memory errors. Both attempts are retained under `whole_resource_attempts`; the successful retry becomes `whole` only when the first attempt was empty. Native rank is unchanged. This is opt-in and may use more memory.
+Explicit `--resource-retry` / `parse_paragraph(..., resource_retry=True)` retries only native zero-result memory errors (expanded memory and at least 20 seconds on the retry, with the initial budget unchanged). Both attempts are retained under `whole_resource_attempts`; the successful retry becomes `whole` only when the first attempt was empty. Native rank is unchanged. This is opt-in and may use more memory.
 
 ## Validation
 

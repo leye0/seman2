@@ -49,6 +49,8 @@ class SourceAdapterTests(unittest.TestCase):
         self.assertEqual([x["analysis"] for x in report["attempts"]],[initial,recovered])
         self.assertEqual([x.args for x in parse.call_args_list],[("Exact sentence.",),("Exact sentence.",)])
         self.assertIn("--max-chart-megabytes=2400",report["attempts"][1]["options"])
+        self.assertIn("--timeout=10",report["attempts"][0]["options"])
+        self.assertIn("--timeout=20",report["attempts"][1]["options"])
 
     def test_no_retry_for_unexplained_failure_or_existing_reading(self):
         for status,error in [("no_analysis_returned",None),("has_native_analysis","ran out of RAM while unpacking")]:
@@ -76,3 +78,9 @@ class SourceAdapterTests(unittest.TestCase):
             unit=Parser("unused").parse_unit("The dog barks.",[],parse_components=False,resource_retry=True)
         self.assertIs(unit["whole"],a)
         self.assertEqual(unit["whole_resource_attempts"]["selected_attempt"],1)
+
+    def test_retry_timeout_validation(self):
+        with patch.object(Parser,"parse") as parse:
+            with self.assertRaises(ValueError):
+                Parser("unused").parse_with_resource_retry("Exact sentence.",retry_timeout=5)
+            parse.assert_not_called()

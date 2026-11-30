@@ -1,0 +1,47 @@
+{
+  "schema": "novel1000-yy-review-v1",
+  "manifest_sha256": "93bb915a30a956fef8c465a7dd684e57cfd2b2866f225409c9fd4686d0b2e5af",
+  "method": "Single model review of the first whole readings from augmented and spaCy YY runs; exact tree, MRS and derivation inspected; not independently adjudicated.",
+  "reviews": [
+    {
+      "case_id": "Q3-297",
+      "source_sha256": "2147a20f3d104bb33240a1376328d5067e78ac54c482e38edd9e06962739c37f",
+      "reading_sha256": "b41b8b8b15bd51aea86a6588fbd47352d62e639fc76f629d82dcfd9856581c1c",
+      "rank": 1,
+      "mode": "augmented",
+      "artifact": 15412904289,
+      "verdict": "perfect",
+      "note": "She subject of intransitive finite past perished (v_pst_olr). On the scaffold locative modifier and as a murderess role/status PP both modify perish e2; murderess correctly tagged singular noun despite unknown lexical entry. Whole tree and source spans intact."
+    },
+    {
+      "case_id": "Q3-297",
+      "source_sha256": "2147a20f3d104bb33240a1376328d5067e78ac54c482e38edd9e06962739c37f",
+      "reading_sha256": "269b965c8158a8bb0cc5850cfebb9782ebf365681394304bf8a504853863a0bf",
+      "rank": 1,
+      "mode": "spacy",
+      "artifact": 15414670605,
+      "verdict": "perfect",
+      "note": "She subject of intransitive finite past perished (v_pst_olr). On the scaffold locative modifier and as a murderess role/status PP both modify perish e2; murderess correctly tagged singular noun despite unknown lexical entry. Whole tree and source spans intact."
+    },
+    {
+      "case_id": "Q3-991",
+      "source_sha256": "59e564d9f5d30572bb05124213ceada46927e69037b5d9abaf64154e99ce5a12",
+      "reading_sha256": "63b630f1f906825b2db12c592b672489a60c5a8ae2457579a7a94cff5feaac62",
+      "rank": 1,
+      "mode": "augmented",
+      "artifact": 15412904289,
+      "verdict": "perfect",
+      "note": "Elizabeth subject of past-perfect active mentioned; her name object, to her mother recipient PP, on her ladyship's entrance temporal PP; though subordinated concessive clause with negative determiner no, request of introduction, past-perfect passive had been made. All overt constituents and arguments represented. Ladyship generic noun fallback is grammatically valid."
+    },
+    {
+      "case_id": "Q3-991",
+      "source_sha256": "59e564d9f5d30572bb05124213ceada46927e69037b5d9abaf64154e99ce5a12",
+      "reading_sha256": "70c23ef8446081cbb9c724db5fb3198e574e02fc43b1f9181d81d831013cbb1f",
+      "rank": 1,
+      "mode": "spacy",
+      "artifact": 15414670605,
+      "verdict": "perfect",
+      "note": "Elizabeth subject of past-perfect active mentioned; her name object, to her mother recipient PP, on her ladyship's entrance temporal PP; though subordinated concessive clause with negative determiner no, request of introduction, past-perfect passive had been made. All overt constituents and arguments represented. Ladyship generic noun fallback is grammatically valid."
+    }
+  ]
+}

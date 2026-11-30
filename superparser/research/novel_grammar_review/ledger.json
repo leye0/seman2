@@ -526,6 +526,70 @@
       "rank": 2,
       "verdict": "perfect",
       "note": "A meeting subject, nonrestrictive object relative which he anticipated with such joy (he subject, meeting object, with-PP attached to anticipate), main simple past turned with directional/result complement to bitterness. So modifies strangely, which modifies turn; MRS _so_x_comp ARG1 e22, _strange_a_to ARG1 e2, and native tree ADV(ADV so, ADV strangely). All overt grammatical structure represented."
+    },
+    {
+      "case_id": "Q3-325",
+      "source_sha256": "8f89fe9dad452d477c9937644a1c64498d0b9752c7883977bf53cf09caad0350",
+      "rank": 2,
+      "reading_sha256": "0d6dc19440922c8fca46e0bf819a83b891bc712f2510d1ed4877ae304bd52a63",
+      "verdict": "imperfect",
+      "note": "The relative which became narrower receives a generic nominal antecedent spanning the preceding VP (relative_mod ARG1 x9), not lake, road or side; the nominal antecedent is not anchored. Higher constituent overlap is misleading."
+    },
+    {
+      "case_id": "Q3-519",
+      "source_sha256": "d8383f3cd136fb7a9a5ea1622180fc523e6c89fd3649628d1766c538e75d2b29",
+      "rank": 2,
+      "reading_sha256": "7332bc079495b8a7cc9bb62bd829beddf4db153c5bea11dcd201a2225aeec90d",
+      "verdict": "perfect",
+      "note": "He told me that he would commence his narrative; next day loc_nonsp attaches to commence e24; when-clause scope h46 qeq h23 and should scope h55 qeq h56; I subject of at leisure. Both temporal modifiers, two subjects, complement clause and tense/modal structure intact. Valid alternative to the original reading."
+    },
+    {
+      "case_id": "Q3-49",
+      "source_sha256": "a167773ce35065fdaf24a34001e671fdce0526fd961e1554ba39e1dbbaca6064",
+      "rank": 2,
+      "reading_sha256": "225fda8366593dd568aba333e15f3c9673096e9c0d76d9b570d9841cc7cb15ad",
+      "verdict": "imperfect",
+      "note": "Hold ARG2 correctly binds flowers, and to Jip modifies hold. Purpose clause recovered but smell ARG1 i36 remains unbound, not Jip, with no overt object linkage to flowers."
+    },
+    {
+      "case_id": "Q3-290",
+      "source_sha256": "0dcca3ac09527948b3fc7c9c891335c0ebf06dcb51a2842755cc6b2096c55f7f",
+      "rank": 2,
+      "reading_sha256": "8d1f5664a1c16fc627ed2eadaf1c0802214168832435bed4cd59b6cb0fb06904",
+      "verdict": "imperfect",
+      "note": "After ARG1 e4 refers to by degrees rather than come e2. The first reading's nominal misattachment is replaced by PP-to-PP attachment; rank 10 already reviewed correct."
+    },
+    {
+      "case_id": "Q3-649",
+      "source_sha256": "29ac923e7e10fb8aabd72b81a4a6c8f41912f44501156b7810677d834d21b537",
+      "rank": 3,
+      "reading_sha256": "2fb70f9edf1ebf6f9e68786ba4c26ea0c79bf31fa848a8e349bb6d49ead54226",
+      "verdict": "imperfect",
+      "note": "With all now modifies ingratiate, but and still coordinates slights and a nominalization as object of bear rather than two embedded clauses."
+    },
+    {
+      "case_id": "Q3-749",
+      "source_sha256": "2472d47070a852e40ebb9b51a852c55c50c865401a1c584f7032d774abf19350",
+      "rank": 4,
+      "reading_sha256": "f616b5ce4406c918c19cf51bb53b529bc06c3ab3002be879e7659ec7f9b4c2a7",
+      "verdict": "imperfect",
+      "note": "Slip ARG1 x29 is mutineers rather than we x3; coordination is incorrectly inside the who relative."
+    },
+    {
+      "case_id": "Q3-899",
+      "source_sha256": "8830825d8338070f2d555d4ce4b02292e5af51b30034f7a3444b33fa65297377",
+      "rank": 4,
+      "reading_sha256": "1f40003c10872bbb9cd9ea16ed62fdc52f6ada627edc52686c49ebd481be1f8f",
+      "verdict": "imperfect",
+      "note": "Spare ARG1 x10 remains my dear instead of father x11; vocative misrepresented as apposition."
+    },
+    {
+      "case_id": "Q3-953",
+      "source_sha256": "6e0c26bc56fe6f4a6c50da20973bb51dd0a09c5855ae11469323756f5bfa7048",
+      "rank": 4,
+      "reading_sha256": "8d8d309414355d49ecf50538bc4de2321fb9f211cb621952a0ab879bf470ec95",
+      "verdict": "imperfect",
+      "note": "Answer content anchored as a proper-q/fw_seq nominal rather than interjection; speech link improved but grammatical category still wrong."
     }
   ]
 }

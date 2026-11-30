@@ -87,7 +87,7 @@ class Parser:
         row["elapsed_seconds"] = perf_counter()-start
         return row
 
-    def parse_with_resource_retry(self, text, *, chart_megabytes=2400, unpack_megabytes=3000):
+    def parse_with_resource_retry(self, text, *, chart_megabytes=2400, unpack_megabytes=3000, retry_timeout=None):
         """Explicit opt-in; preserve each complete native response, not a merged parse.
 
         Retry only native zero-result memory failures. Ordinary parse() is unchanged.
@@ -95,6 +95,11 @@ class Parser:
         """
         if chart_megabytes < self.chart_megabytes or unpack_megabytes < self.unpack_megabytes:
             raise ValueError("Retry limits cannot be lower than initial limits")
+        # Expanded chart limits alone can move a failure to unpacking timeout.
+        # Keep the initial budget unchanged; allow more time only on retry.
+        retry_timeout = max(self.timeout, 20) if retry_timeout is None else retry_timeout
+        if retry_timeout < self.timeout:
+            raise ValueError("Retry timeout cannot be lower than initial timeout")
         initial = self.parse(text)
         attempts = [{"options": self.options, "analysis": initial}]
         error = initial["native_response"].get("error")
@@ -102,7 +107,7 @@ class Parser:
             "ran out of RAM while building forest", "ran out of RAM while unpacking"
         }:
             with Parser(self.grammar, executable=self.executable, max_results=self.max_results,
-                        timeout=self.timeout, stderr=self.stderr, chart_megabytes=chart_megabytes,
+                        timeout=retry_timeout, stderr=self.stderr, chart_megabytes=chart_megabytes,
                         unpack_megabytes=unpack_megabytes) as retry:
                 attempts.append({"options": retry.options, "analysis": retry.parse(text)})
         return {"source_text": text, "attempts": attempts,
