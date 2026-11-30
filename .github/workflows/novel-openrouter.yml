@@ -1,0 +1,63 @@
+name: Novel-1000 OpenRouter grammatical pilot
+on:
+  workflow_dispatch:
+    inputs:
+      execute:
+        description: 'Make paid OpenRouter calls (use a capped key)'
+        type: boolean
+        default: false
+      limit:
+        description: 'Number of phrases per stage'
+        type: number
+        default: 20
+  push:
+    branches: [main]
+    paths:
+      - 'superparser/scripts/novel_openrouter.py'
+      - 'superparser/scripts/test_novel_openrouter.py'
+      - '.github/workflows/novel-openrouter.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: superparser
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46522050440'
+          github-token: ${{ github.token }}
+          name: novel1000-parallel-grammar-packets
+          path: ${{ runner.temp }}/packets
+      - name: Test and prepare both stages without network calls
+        run: |
+          python -m unittest scripts.test_novel_openrouter -v
+          python -m scripts.novel_openrouter --packets "$RUNNER_TEMP/packets" --out "$RUNNER_TEMP/plan-reference" --stage reference
+          python -m scripts.novel_openrouter --packets "$RUNNER_TEMP/packets" --out "$RUNNER_TEMP/plan-synthesis" --stage synthesize
+      - name: Explicit opt-in paid pilot
+        if: github.event_name == 'workflow_dispatch' && inputs.execute
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          PILOT_LIMIT: ${{ inputs.limit }}
+        run: |
+          python -m scripts.novel_openrouter --execute --limit "$PILOT_LIMIT" --packets "$RUNNER_TEMP/packets" --out "$RUNNER_TEMP/reference" --stage reference
+          python -m scripts.novel_openrouter --execute --limit "$PILOT_LIMIT" --packets "$RUNNER_TEMP/packets" --out "$RUNNER_TEMP/synthesis" --stage synthesize
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: novel1000-openrouter-pilot
+          path: |
+            ${{ runner.temp }}/plan-*
+            ${{ runner.temp }}/reference
+            ${{ runner.temp }}/synthesis
+          retention-days: 30
