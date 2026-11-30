@@ -57,3 +57,22 @@ class SourceAdapterTests(unittest.TestCase):
                 report=Parser("unused").parse_with_resource_retry("Exact sentence.")
             parse.assert_called_once()
             self.assertEqual(len(report["attempts"]),1)
+
+    def test_paragraph_resource_retry_exposes_success_without_overwriting_attempts(self):
+        a={"status":"no_analysis_returned","results":[]}
+        b={"status":"has_native_analysis","results":[{"native_rank":1}]}
+        attempts={"attempts":[{"analysis":a},{"analysis":b}]}
+        with patch.object(Parser,"parse_with_resource_retry",return_value=attempts) as retry:
+            unit=Parser("unused").parse_paragraph("The dog barks.",parse_components=False,resource_retry=True)["units"][0]
+        retry.assert_called_once_with("The dog barks.")
+        self.assertIs(unit["whole"],b)
+        self.assertEqual(unit["whole_resource_attempts"]["selected_attempt"],2)
+        self.assertIs(unit["whole_resource_attempts"]["attempts"][0]["analysis"],a)
+
+    def test_unsuccessful_retry_retains_initial(self):
+        a={"status":"no_analysis_returned","results":[]}
+        b={"status":"no_analysis_returned","results":[]}
+        with patch.object(Parser,"parse_with_resource_retry",return_value={"attempts":[{"analysis":a},{"analysis":b}]}):
+            unit=Parser("unused").parse_unit("The dog barks.",[],parse_components=False,resource_retry=True)
+        self.assertIs(unit["whole"],a)
+        self.assertEqual(unit["whole_resource_attempts"]["selected_attempt"],1)

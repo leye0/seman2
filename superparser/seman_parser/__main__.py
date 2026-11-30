@@ -10,6 +10,7 @@ def main():
     p.add_argument("--grammar",required=True)
     p.add_argument("--text",help="One paragraph; otherwise read stdin")
     p.add_argument("--whole-only",action="store_true")
+    p.add_argument("--resource-retry",action="store_true",help="Retry native zero-result RAM failures with expanded limits; retain both attempts")
     p.add_argument("--knowledge",action="store_true",help="Attach independent local lexical, POS and NER observations")
     p.add_argument("--wiktionary-word",action="append",default=[],help="Explicit online Wiktionary lookup; repeat for more words")
     p.add_argument("--wsd",action="store_true",help="Run upstream contextual WSD on content-word tokens (requires local knowledge and WSD dependencies)")
@@ -19,7 +20,7 @@ def main():
     if args.role_resources and not args.wsd: p.error('--role-resources requires --wsd')
     text=args.text if args.text is not None else sys.stdin.read().rstrip("\r\n")
     with Parser(args.grammar,executable=args.ace) as parser:
-        result=parser.parse_paragraph(text,parse_components=not args.whole_only)
+        result=parser.parse_paragraph(text,parse_components=not args.whole_only,resource_retry=args.resource_retry)
     if args.knowledge or args.wsd:
         from .knowledge import Knowledge
         result["external_knowledge"]=Knowledge().inspect(text)

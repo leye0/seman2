@@ -108,12 +108,24 @@ class Parser:
         return {"source_text": text, "attempts": attempts,
                 "interpretation": "Separate native resource attempts; no merged or reranked readings."}
 
-    def parse_unit(self, text, constituents, *, parse_components=True):
+    def parse_unit(self, text, constituents, *, parse_components=True, resource_retry=False):
         # Exact span identity is checked before any native call.
         for part in constituents:
             if not 0 <= part["start"] < part["end"] <= len(text):
                 raise ValueError("Component lies outside source unit")
-        whole = self.parse(text)
+        attempts = None
+        if resource_retry:
+            attempts = self.parse_with_resource_retry(text)
+            # A successful retry replaces only an empty initial response. Keep
+            # both complete attempts, including unsuccessful retries.
+            initial = attempts["attempts"][0]["analysis"]
+            last = attempts["attempts"][-1]["analysis"]
+            whole = last if (initial["status"] == "no_analysis_returned"
+                             and not initial["results"]
+                             and last["status"] == "has_native_analysis") else initial
+            attempts["selected_attempt"] = len(attempts["attempts"]) if whole is last else 1
+        else:
+            whole = self.parse(text)
         components = []
         if parse_components:
             for part in constituents:
@@ -126,11 +138,13 @@ class Parser:
         report = {"source_text":text,"source_constituents":list(constituents),
                   "whole":whole,"component_analyses":components,
                   "component_policy":"independent exact substrings, not a combined parse"}
+        if attempts is not None:
+            report["whole_resource_attempts"] = attempts
         if parse_components:
             report["dialogue_graph"] = compose_dialogue(text, constituents, whole, components, parse=self.parse)
         return report
 
-    def parse_paragraph(self, paragraph: str, *, parse_components=True):
+    def parse_paragraph(self, paragraph: str, *, parse_components=True, resource_retry=False):
         units = []
         for unit in analyze_paragraph(paragraph):
             graph = [c.to_dict() for c in unit.constituents]
@@ -140,7 +154,7 @@ class Parser:
                    "discourse_function":unit.discourse_function,
                    "source_constituents":graph}
             if unit.eligible_for_parse:
-                row.update(self.parse_unit(unit.text,graph,parse_components=parse_components))
+                row.update(self.parse_unit(unit.text,graph,parse_components=parse_components,resource_retry=resource_retry))
             else:
                 row.update({"whole":None,"component_analyses":[],"status":"requires_source_review"})
             units.append(row)

@@ -18,12 +18,16 @@ with Parser("/path/to/erg.dat", executable="/path/to/ace") as parser:
 
 `parse(text)` handles a single exact utterance. `parse_paragraph(text)` retains spans relative to the original paragraph; component spans are relative to their unit, MRS offsets relative to the corresponding input. `research.verbnet_lr.gutenberg_novels.analysis_units` exposes source units from cleaned books, including original book offsets. The name of this historical package is kept for source compatibility, not to imply VerbNet supplies grammar. Source hypotheses are not validated semantic edges.
 
+Explicit `--resource-retry` / `parse_paragraph(..., resource_retry=True)` retries only native zero-result memory errors. Both attempts are retained under `whole_resource_attempts`; the successful retry becomes `whole` only when the first attempt was empty. Native rank is unchanged. This is opt-in and may use more memory.
+
 ## Validation
 
 ```sh
 PYTHONPATH=superparser python -m unittest discover -s superparser/tests
 PYTHONPATH=superparser python -m scripts.benchmark_native_erg --ace /path/to/ace --grammar /path/to/erg.dat --out-dir /tmp/native-erg
 ```
+
+Primary metric: [whole-source grammatical correctness on Novel-1000](docs/NOVEL1000_GRAMMAR_CORRECTNESS.md), not coverage.
 
 The exact Novel-1000 v3 source anchors and original cleaned editions are retained. See [migration audit](docs/ERG_MIGRATION.md) and [paired historical evaluation](docs/NATIVE_ERG_COMPARATIVE_AUDIT.md). The old parser, rules, recipes and obsolete experiments are recoverable at [pre-migration commit](https://github.com/leye0/seman2/tree/99595036d49d3756d080b9e798d94640d73aae4c), not active code. Future work is independent validation, robust discourse exposure and semantic enrichment, not rebuilding grammar rules.
 

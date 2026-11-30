@@ -1,0 +1,98 @@
+{
+  "schema": "novel1000-recovery-review-v1",
+  "manifest_sha256": "93bb915a30a956fef8c465a7dd684e57cfd2b2866f225409c9fd4686d0b2e5af",
+  "baseline_run": 46342891990,
+  "recovery_run": 46491067747,
+  "recovery_artifact": 15412801279,
+  "method": "All nine recovered first readings inspected; two whole alternative readings additionally inspected. Preliminary single model review, no independent adjudication.",
+  "reviews": [
+    {
+      "case_id": "Q3-97",
+      "source_sha256": "20c2b53ad2e4e57a7d6afd9a2e309956a05cca30a38e27d4092577fdd41f0421",
+      "reading_sha256": "7f9ca0fc151d9739c63747b7c04852e6cac1224cc49f3badcc011d100e8bf3d5",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Cast is noun object of saw, not verb; native tokenizer joins it--‘you into a single noun and loses speech boundary. All ten show that merged token."
+    },
+    {
+      "case_id": "Q3-112",
+      "source_sha256": "903a027e07439435ff3ab6f3c857c47ed6f3fb4c38a838f58ed2e0b98c8969fd",
+      "reading_sha256": "a2f974293b7307edc48c1b3395e2eda35e1484367c37816aaa58a4b7bdf7944a",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Hearing should take finite content clause it was to be sent; rank one nominalizes hearing it and uses it as a subject of independent was-to-be-sent. On hearing adjunct not properly attached."
+    },
+    {
+      "case_id": "Q3-352",
+      "source_sha256": "21ad78a21071de86bce2d843d3fd28875d10d17833ebafc6ca9355e337319b67",
+      "reading_sha256": "130f6a42379c0c3449d1001d5be6cc5a41734039f3cc868e751b1993d4a38ce2",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Aid patient is passage x23 rather than Arabian x8; native reduced relative attached to passage."
+    },
+    {
+      "case_id": "Q3-352",
+      "source_sha256": "21ad78a21071de86bce2d843d3fd28875d10d17833ebafc6ca9355e337319b67",
+      "reading_sha256": "796641f7eb3dd30ea6a164e7fc5a2ef31a9f3771b59d67e7f5efcbc9c4dde888",
+      "rank": 9,
+      "verdict": "perfect",
+      "note": "I subject of past copular comparison; Arabian subject of relative who had been buried (past perfect passive) and found (coordinated finite past) passage to life. Aid passive reduced relative has Arabian x8 as patient, light as agent; only scope on aid, glimmering and seemingly ineffectual coordinated modifiers. Native hdn-aj_rc-pr_c, v_pas_odlr and MRS bind all overt roles. Defensible attachment to Arabian, not passage."
+    },
+    {
+      "case_id": "Q3-375",
+      "source_sha256": "d85e911a849f8bcfd360efbd27907223d04f70dbf38bfa7e9ee877e6d71b57ce",
+      "reading_sha256": "798e6bb762598647f2225ac3365d7936982315d924740b6fee0c682043125ce2",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Saw selects this and that-clause coordinated as objects; native coordination joins see event to second clause, not both complements. Loud and long-continued unbound participant instead of shout."
+    },
+    {
+      "case_id": "Q3-550",
+      "source_sha256": "0800f8947b0f3dbda987a9973d3d5cef40438edabdc5410c5a05b16914d7a7a7",
+      "reading_sha256": "4d4260bfc2b80d1aa08f13190602f8986878a86c9800c8061d44d831e8d20085",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Past passive startled with I patient and degree-result construction so much ... that; I controls withdraw via struggled, but coordinates main finite clauses; blind man subject of pulled, me object, close up to him directional complement, with a single action of his arm modifies pulling. Native v_pas_odlr, sp-hd_hc_c, cl-cl_crd-t_c and MRS all match."
+    },
+    {
+      "case_id": "Q3-598",
+      "source_sha256": "591c09bd4005a58a88473f7bdcfb909bea88e1adcb59a133ff994d26112191f9",
+      "reading_sha256": "648278c8c0f9e3202ac2a5699c997a957c28add99dde99701c2354dd157d0e14",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Yet coordinates came with merited rather than coordinating modifiers of reproach; wrong lexical/syntactic role of merited."
+    },
+    {
+      "case_id": "Q3-598",
+      "source_sha256": "591c09bd4005a58a88473f7bdcfb909bea88e1adcb59a133ff994d26112191f9",
+      "reading_sha256": "feb4fab22334f205b91e893df2c9093bca42f29634d34b6dfe82abb817ce61e2",
+      "rank": 4,
+      "verdict": "perfect",
+      "note": "When subordinate to main past copula with her sense of shame subject; she came to part of letter, in which introduces relative with family passive patient of mentioned; in terms attaches to mention, of reproach complement to terms, mortifying yet merited coordinated participial adjectival modifiers of reproach. Native j-j_crd-att-t_c, v_j-nb-pas-tr_dlr, v_pas_odlr and MRS support structure. Letter/part relative attachment is grammatically defensible."
+    },
+    {
+      "case_id": "Q3-671",
+      "source_sha256": "7e4bbe36de77a6e281ef555afe1b6fb422b2a100dfb75f7e6dded4c9122f49ff",
+      "reading_sha256": "d91fb4ff3011e3d0538a18871a143a372c022de26f8629f1e849ebd3649e71a0",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "So near Agnes is a coordinated locative/predicative complement of be, not verb near; with which should refer to regrets rather than revival."
+    },
+    {
+      "case_id": "Q3-699",
+      "source_sha256": "4ccee6245123f42f6fe60c98aea654494cbf7c7aad122335f2c3c99486022ca9",
+      "reading_sha256": "3986feade8e333461e8d47a3d49fe0c6a5fd7d1d1a370e5faf40e79974aed979",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Between requires admiration and doubt coordinated in complement; native and coordinates divided with justifying, occasion's is parsed as auxiliary instead of genitive subject."
+    },
+    {
+      "case_id": "Q3-772",
+      "source_sha256": "e715417378aa815fecd72a6282cadd7f0c5a0db287d0ed7b697a6fae47bd8e1f",
+      "reading_sha256": "c12ddfe1f1fdbd3a28bf443dc1da875b91ccd01eb5f2afed1b471ef112464aa0",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Inverted reporting returned Uriah lacks speaker role, shelf--‘I merged into noun and suppose given implicit imperative subject. All ten merge that source sequence."
+    }
+  ]
+}
