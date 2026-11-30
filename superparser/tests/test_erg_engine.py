@@ -31,3 +31,29 @@ class SourceAdapterTests(unittest.TestCase):
             out=Parser("unused").parse_paragraph('"Come here," said John.',parse_components=False)
         parse.assert_called_once()
         self.assertEqual(out["units"][0]["component_analyses"],[])
+
+    def test_explicit_limits_preserve_default(self):
+        self.assertIn("--max-chart-megabytes=1200",Parser("unused").options)
+        self.assertIn("--max-unpack-megabytes=3000",Parser("unused",unpack_megabytes=3000).options)
+        with self.assertRaises(ValueError):
+            Parser("unused",chart_megabytes=0)
+
+    def test_resource_retry_preserves_native_attempts(self):
+        initial={"status":"no_analysis_returned","results":[],
+                 "native_response":{"error":"ran out of RAM while building forest"}}
+        recovered={"status":"has_native_analysis","results":[{"mrs":"native"}],"native_response":{}}
+        with patch.object(Parser,"parse",side_effect=[initial,recovered]) as parse, \
+             patch.object(Parser,"__enter__",autospec=True,side_effect=lambda self:self), \
+             patch.object(Parser,"__exit__",return_value=None):
+            report=Parser("unused").parse_with_resource_retry("Exact sentence.")
+        self.assertEqual([x["analysis"] for x in report["attempts"]],[initial,recovered])
+        self.assertEqual([x.args for x in parse.call_args_list],[("Exact sentence.",),("Exact sentence.",)])
+        self.assertIn("--max-chart-megabytes=2400",report["attempts"][1]["options"])
+
+    def test_no_retry_for_unexplained_failure_or_existing_reading(self):
+        for status,error in [("no_analysis_returned",None),("has_native_analysis","ran out of RAM while unpacking")]:
+            initial={"status":status,"results":[],"native_response":{"error":error}}
+            with patch.object(Parser,"parse",return_value=initial) as parse:
+                report=Parser("unused").parse_with_resource_retry("Exact sentence.")
+            parse.assert_called_once()
+            self.assertEqual(len(report["attempts"]),1)

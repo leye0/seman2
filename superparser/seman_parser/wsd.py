@@ -9,8 +9,40 @@ MODEL="kanishka/GlossBERT"
 REVISION="0cc3b83"  # published model snapshot (resolved to full SHA by HF)
 UPOS_TO_WN={"NOUN":"n","VERB":"v","ADJ":"a","ADV":"r"}
 
+AUDITED_REVISION="0cc3b83af5496e27ebcc95ef0cf37ea0a9281a7a"
+
+def trim_padding(module, args, kwargs):
+    """Only remove suffix columns masked out for every row; keep native feature IDs."""
+    mask = kwargs["attention_mask"]
+    if mask.ndim != 2 or mask.shape[1] == 0:
+        raise ValueError("Unexpected upstream mask")
+    if not ((mask == 0) | (mask == 1)).all():
+        raise ValueError("Expected binary attention mask")
+    # Determine last nonpadding column, not a word-count heuristic.
+    columns = mask.any(dim=0).nonzero().flatten()
+    if not len(columns):
+        raise ValueError("Empty upstream attention mask")
+    stop = int(columns[-1]) + 1
+    result = dict(kwargs)
+    for name in ("input_ids", "token_type_ids", "attention_mask"):
+        tensor = kwargs[name]
+        if tensor.shape != mask.shape:
+            raise ValueError("Upstream feature shape drift")
+        result[name] = tensor[:, :stop]
+    return args, result
+
+
+def supports_trimmed_padding(provenance):
+    """Enable the measured path only on the exact audited CPU stack."""
+    return all(provenance.get(k) == v for k,v in {
+        "model": MODEL, "revision": AUDITED_REVISION, "device": "cpu",
+        "package_version": "1.0.6", "wordnet": "3.0",
+        "torch": "2.8.0+cpu", "transformers": "4.53.3",
+    }.items())
+
+
 class WSD:
-    def __init__(self, *, model=MODEL, revision=REVISION, cuda=False, backend=None):
+    def __init__(self, *, model=MODEL, revision=REVISION, cuda=False, backend=None, trim_masked_padding=None):
         if backend is None:
             from huggingface_hub import snapshot_download
             from glossbert import GlossBERT
@@ -23,7 +55,16 @@ class WSD:
                 "model":model,"revision":Path(directory).name,
                 "wordnet":wordnet.get_version(),"device":str(self.backend.device),
                 "torch":version("torch"),"transformers":version("transformers")}
+            supported=supports_trimmed_padding(self.provenance)
+            if trim_masked_padding is True and not supported:
+                raise ValueError("Masked padding path requires the audited CPU stack")
+            enabled=supported if trim_masked_padding is None else trim_masked_padding
+            if enabled:
+                self.backend.model.register_forward_pre_hook(trim_padding, with_kwargs=True)
+            self.provenance["padding_policy"]="trim_masked_suffix" if enabled else "upstream_fixed"
         else:
+            if trim_masked_padding is True:
+                raise ValueError("Cannot optimize an injected backend")
             self.backend=backend
             self.provenance={"engine":"injected test backend"}
 

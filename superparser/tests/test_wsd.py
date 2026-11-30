@@ -28,3 +28,28 @@ class WSDAdapterTests(unittest.TestCase):
             p.target("Hello",0,6,"hello","n")
         with self.assertRaises(ValueError):
             p.inspect("Hello",[{"text":"bad","span":[0,5],"lemma":"hello","pos":"NOUN"}])
+
+    def test_exact_runtime_gate(self):
+        from seman_parser.wsd import supports_trimmed_padding, MODEL, AUDITED_REVISION
+        p={"model":MODEL,"revision":AUDITED_REVISION,"device":"cpu",
+           "package_version":"1.0.6","wordnet":"3.0","torch":"2.8.0+cpu","transformers":"4.53.3"}
+        self.assertTrue(supports_trimmed_padding(p))
+        self.assertFalse(supports_trimmed_padding({**p,"device":"cuda"}))
+        self.assertFalse(supports_trimmed_padding({**p,"package_version":"1.0.7"}))
+        with self.assertRaises(ValueError):
+            WSD(backend=lambda *args,**kwargs: [],trim_masked_padding=True)
+
+    def test_padding_keeps_internal_mask_and_tokens(self):
+        try:
+            import torch
+        except ImportError:
+            self.skipTest("Optional WSD runtime not installed")
+        from seman_parser.wsd import trim_padding
+        ids=torch.tensor([[1,2,0,0],[1,0,3,0]])
+        mask=torch.tensor([[1,1,0,0],[1,0,1,0]])
+        _, out=trim_padding(None,(),{"input_ids":ids,"token_type_ids":ids,"attention_mask":mask})
+        self.assertEqual(out["input_ids"].tolist(),[[1,2,0],[1,0,3]])
+        self.assertEqual(out["attention_mask"].tolist(),[[1,1,0],[1,0,1]])
+        self.assertEqual(ids.shape,(2,4))
+        with self.assertRaises(ValueError):
+            trim_padding(None,(),{"input_ids":ids,"token_type_ids":ids,"attention_mask":torch.zeros_like(mask)})

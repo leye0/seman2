@@ -9,28 +9,8 @@ from time import perf_counter
 from scripts.gap_campaign_sources import (
     WSD_ROOT, fetch, load_campaign, select_wsd, write_jsonl, read_jsonl,
 )
-from seman_parser.wsd import WSD, UPOS_TO_WN
+from seman_parser.wsd import WSD, UPOS_TO_WN, trim_padding
 
-
-def trim_padding(module, args, kwargs):
-    """Only remove suffix columns masked out for every row; keep native feature IDs."""
-    mask = kwargs["attention_mask"]
-    if mask.ndim != 2 or mask.shape[1] == 0:
-        raise ValueError("Unexpected upstream mask")
-    if not ((mask == 0) | (mask == 1)).all():
-        raise ValueError("Expected binary attention mask")
-    # Determine last nonpadding column, not a word-count heuristic.
-    columns = mask.any(dim=0).nonzero().flatten()
-    if not len(columns):
-        raise ValueError("Empty upstream attention mask")
-    stop = int(columns[-1]) + 1
-    result = dict(kwargs)
-    for name in ("input_ids", "token_type_ids", "attention_mask"):
-        tensor = kwargs[name]
-        if tensor.shape != mask.shape:
-            raise ValueError("Upstream feature shape drift")
-        result[name] = tensor[:, :stop]
-    return args, result
 
 
 def sample(campaign):
@@ -40,7 +20,7 @@ def sample(campaign):
         fetch(WSD_ROOT + "ALLamended.data.xml", "39fd90273022aacfd35f69bea9aae313a9dbcd9e", git=True),
         fetch(WSD_ROOT + "ALLamended.gold.key.txt", "de5bbff78a903817b67291ee1cbdfa7048d24231", git=True),
         seen,
-    )[:100]
+    )[100:200]
     # No discovery sentences or score-driven selection.
     if len(heldout) != 100 or len({x["source_sha256"] for x in heldout}) != 100:
         raise ValueError("Held-out cardinality")
@@ -61,24 +41,17 @@ def run(a):
     assert trimmed["input_ids"].tolist() == [[1, 2, 0], [1, 0, 3]]
     cases, manifest = sample(a.campaign)
     start = perf_counter()
-    wsd = WSD()
+    wsd = WSD(trim_masked_padding=(a.mode == "trimmed"))
     init = perf_counter() - start
     rss_init = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    hook = None
-    if a.mode == "trimmed":
-        hook = wsd.backend.model.register_forward_pre_hook(trim_padding, with_kwargs=True)
     out = []
-    try:
-        for c in cases:
-            t = c["wsd_target"]
-            start = perf_counter()
-            result = wsd.target(c["text"], *t["span"], t["lemma"], UPOS_TO_WN[t["pos"]])
-            seconds = perf_counter() - start
-            out.append({"id": c["id"], "source_sha256": c["source_sha256"],
-                        "target": t, "result": result, "seconds": seconds})
-    finally:
-        if hook is not None:
-            hook.remove()
+    for c in cases:
+        t = c["wsd_target"]
+        start = perf_counter()
+        result = wsd.target(c["text"], *t["span"], t["lemma"], UPOS_TO_WN[t["pos"]])
+        seconds = perf_counter() - start
+        out.append({"id": c["id"], "source_sha256": c["source_sha256"],
+                    "target": t, "result": result, "seconds": seconds})
     a.out.mkdir(parents=True, exist_ok=True)
     write_jsonl(a.out / "observations.jsonl", out)
     summary = {"mode": a.mode, "discovery_manifest": manifest["manifest_sha256"],
@@ -95,9 +68,12 @@ def run(a):
 def compare(a):
     dirs = [a.results / ("wsd-padding-" + mode) for mode in ("baseline", "trimmed")]
     meta = [json.loads((d / "summary.json").read_text()) for d in dirs]
-    for key in ("sample_sha256", "discovery_manifest", "provider", "rows", "threads"):
+    for key in ("sample_sha256", "discovery_manifest", "rows", "threads"):
         if meta[0][key] != meta[1][key]:
             raise ValueError("Non-comparable runs: " + key)
+    providers = [{k:v for k,v in m["provider"].items() if k != "padding_policy"} for m in meta]
+    if providers[0] != providers[1] or [m["provider"]["padding_policy"] for m in meta] != ["upstream_fixed", "trim_masked_suffix"]:
+        raise ValueError("Unexpected provider provenance")
     before, after = [read_jsonl(d / "observations.jsonl") for d in dirs]
     if len(before) != 100 or len(after) != 100:
         raise ValueError("Incomplete evaluation")
@@ -132,7 +108,7 @@ def compare(a):
               "speedup": meta[0]["inference_seconds"] / meta[1]["inference_seconds"],
               "limitations": ["Same source dataset, disjoint sentence hashes; training overlap unknown.",
                               "Separate runner peak RSS, not allocation-level marginal memory.",
-                              "No production change; numerical and rank drift reported, not hidden."]}
+                              "Integrated path; numerical and rank drift reported, not hidden."]}
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "summary.json").write_text(json.dumps(report, indent=2))
     write_jsonl(a.out / "changes.jsonl", changes)

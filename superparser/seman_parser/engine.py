@@ -15,21 +15,24 @@ class Parser:
     Native rank is never silently changed. Partial parses are not whole parses.
     """
     def __init__(self, grammar: str | Path, *, executable: str | Path = "ace",
-                 max_results: int = 10, timeout: int = 10, stderr=None):
-        if max_results < 1 or timeout < 1:
-            raise ValueError("positive result and time limits required")
+                 max_results: int = 10, timeout: int = 10, stderr=None,
+                 chart_megabytes: int = 1200, unpack_megabytes: int = 1500):
+        if min(max_results, timeout, chart_megabytes, unpack_megabytes) < 1:
+            raise ValueError("positive result, time and memory limits required")
         self.grammar = str(grammar)
         self.executable = str(executable)
         self.max_results = max_results
         self.timeout = timeout
         self.stderr = stderr
+        self.chart_megabytes = chart_megabytes
+        self.unpack_megabytes = unpack_megabytes
         self._native = None
 
     @property
     def options(self):
         return ["-n", str(self.max_results), f"--timeout={self.timeout}",
-                "--max-words=200", "--max-chart-megabytes=1200",
-                "--max-unpack-megabytes=1500"]
+                "--max-words=200", f"--max-chart-megabytes={self.chart_megabytes}",
+                f"--max-unpack-megabytes={self.unpack_megabytes}"]
 
     def __enter__(self):
         from delphin import ace
@@ -83,6 +86,27 @@ class Parser:
                 row["error"] = repr(exc)
         row["elapsed_seconds"] = perf_counter()-start
         return row
+
+    def parse_with_resource_retry(self, text, *, chart_megabytes=2400, unpack_megabytes=3000):
+        """Explicit opt-in; preserve each complete native response, not a merged parse.
+
+        Retry only native zero-result memory failures. Ordinary parse() is unchanged.
+        Separate ACE subprocess can increase total live memory while this parser is open.
+        """
+        if chart_megabytes < self.chart_megabytes or unpack_megabytes < self.unpack_megabytes:
+            raise ValueError("Retry limits cannot be lower than initial limits")
+        initial = self.parse(text)
+        attempts = [{"options": self.options, "analysis": initial}]
+        error = initial["native_response"].get("error")
+        if initial["status"] == "no_analysis_returned" and not initial["results"] and error in {
+            "ran out of RAM while building forest", "ran out of RAM while unpacking"
+        }:
+            with Parser(self.grammar, executable=self.executable, max_results=self.max_results,
+                        timeout=self.timeout, stderr=self.stderr, chart_megabytes=chart_megabytes,
+                        unpack_megabytes=unpack_megabytes) as retry:
+                attempts.append({"options": retry.options, "analysis": retry.parse(text)})
+        return {"source_text": text, "attempts": attempts,
+                "interpretation": "Separate native resource attempts; no merged or reranked readings."}
 
     def parse_unit(self, text, constituents, *, parse_components=True):
         # Exact span identity is checked before any native call.
