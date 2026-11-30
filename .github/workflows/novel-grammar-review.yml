@@ -1,0 +1,38 @@
+name: Novel-1000 grammatical correctness ledger
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'superparser/research/novel_grammar_review/**'
+      - 'superparser/scripts/novel_grammar_review.py'
+      - 'superparser/scripts/test_novel_grammar_review.py'
+      - '.github/workflows/novel-grammar-review.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: superparser
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46342891990'
+          github-token: ${{ github.token }}
+          name: native-erg-novel1000
+          path: ${{ runner.temp }}/native
+      - run: |
+          python -m unittest scripts.test_novel_grammar_review -v
+          python -m scripts.novel_grammar_review --native "$RUNNER_TEMP/native/erg-full" --out "$RUNNER_TEMP/review"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: novel1000-grammar-verdicts
+          path: ${{ runner.temp }}/review
+          retention-days: 90

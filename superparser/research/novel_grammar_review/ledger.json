@@ -1,0 +1,148 @@
+{
+  "schema": "novel1000-grammar-review-v1",
+  "manifest_sha256": "93bb915a30a956fef8c465a7dd684e57cfd2b2866f225409c9fd4686d0b2e5af",
+  "baseline_run": 46342891990,
+  "baseline_artifact": 15343551188,
+  "reviewer": "single model reviewer, preliminary",
+  "method": "Fixed hash order grammar-review-v1; first 16; source and native rank-one tree/MRS inspection, derivation checks for positive judgments. Not blind or independently adjudicated. Alternative notes are local diagnostics, not whole-reading acceptance.",
+  "reviews": [
+    {
+      "case_id": "Q3-726",
+      "source_sha256": "7ff115c7e598ee81cdcb6e1cf83e2e2284589cc62f770c9c6a46de476ebb25ef",
+      "reading_sha256": "afeca1983886ac3f0d20194c74d6455964893c5a8031cd4b6a723af9bc4b8511",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Temporal discourse adverb then; he subject of intransitive spoke, simple past, declarative; punctuation and all words represented. Native derivation sb-hd_mc_c, v_pst_olr and scope link to speak agree."
+    },
+    {
+      "case_id": "Q3-591",
+      "source_sha256": "e46758e7ae30abd42ec1178b5d40d1c35e1bbe46184a35f1d7440123fe1795b0",
+      "reading_sha256": "91caeed26f112c9d45bbb62ef49bef3fe10955d34846e859989ddabf923b38da",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Paling is the head noun (fence) of the subject NP; park is nominal modifier. First tree instead makes park head and paling a verbal reduced relative; _pale_v_1<9:15>. All ten returned readings have this verbal predicate.",
+      "category": "lexical_category"
+    },
+    {
+      "case_id": "Q3-604",
+      "source_sha256": "7cd558c04513a1e7e7249ea6ef022947f6165690a68114ee0dfa1ed6b929ee13",
+      "reading_sha256": "a461cf9310b55ba29beb4a980255466ea048ab7d23621a6551952ba63155dd8b",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "This demonstrative determiner modifies singular speech; subject of troubled, simple past active, me direct object. Tree, v_pst_olr and MRS ARG1 speech/ARG2 me agree."
+    },
+    {
+      "case_id": "Q3-832",
+      "source_sha256": "ee13f3469c6d87bc354c814842bfa48c95c226bcf61bc584ceb4eec0f026842f",
+      "reading_sha256": "9efb4dd75478e355653961cf00b2c561a8bafcb29326648b142a52f14aafaa83",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Fronted how-clause is content of tell; I is subject of modal need and tell, scarcely an adverb. MRS instead analyzes need as lexical verb and tell as imperative with implicit second-person subject; SF comm, pron PT zero.",
+      "category": "clause_structure"
+    },
+    {
+      "case_id": "Q3-649",
+      "source_sha256": "29ac923e7e10fb8aabd72b81a4a6c8f41912f44501156b7810677d834d21b537",
+      "reading_sha256": "9e962d1bf9a605e5a9cf0c1108319457cf8a42372a7035169b80008f12c52083",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Two embedded clauses how well he bore these slights and with what unwearying politeness he kept on trying ... are coordinated under remarkable. Tree and MRS instead coordinate slights with nominalized second clause as object of bore; with all attaches to remarkable instead of ingratiate.",
+      "category": "coordination"
+    },
+    {
+      "case_id": "Q3-49",
+      "source_sha256": "a167773ce35065fdaf24a34001e671fdce0526fd961e1554ba39e1dbbaca6064",
+      "reading_sha256": "5717e695aa7ab7b967205e1b23e8b1f540343e5f83bca51ef57fc49686acb129",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Dora held flowers toward Jip so that Jip could smell them. Rank 1 makes to Jip a modifier of flowers and flowers the subject of smell; hold takes a handle instead of flowers. Other ranks include hold with flowers but no reviewed fully correct reading.",
+      "category": "control_and_attachment"
+    },
+    {
+      "case_id": "Q3-987",
+      "source_sha256": "ec625b2eae63e0dd71e5504bb242164928b5dbdedc9afc4ddc13a8f26c3879ae",
+      "reading_sha256": "c73855d0e788bdd0742f60a9735c9805764cfa3cc9a8d45a93abb1305ee26af8",
+      "rank": 1,
+      "verdict": "failure",
+      "note": "All eight returned trees/MRS treat quotation as QW/quoted foreign-word sequence; neither elliptical Yes, very different nor I think [Mr. Darcy improves upon acquaintance] receives usable clause analysis.",
+      "category": "opaque_quotation"
+    },
+    {
+      "case_id": "Q3-290",
+      "source_sha256": "0dcca3ac09527948b3fc7c9c891335c0ebf06dcb51a2842755cc6b2096c55f7f",
+      "reading_sha256": "c03c8aa21328eb980abbf5a3471260ec4934c5fa232f093f09ac9c73f3ad5558",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "By degrees (manner) and after the morning's dawn (time) modify sleep came. Rank 1 attaches after to nominal degrees, MRS ARG1 x5 (degree) instead of event e2. Rank 10 links after directly to come event; this particular error is absent there, not a full alternative verdict.",
+      "category": "attachment"
+    },
+    {
+      "case_id": "Q3-789",
+      "source_sha256": "186e90072ac16647631ac180fb431f14b3cba8b367ab58647020b231fe3573c5",
+      "reading_sha256": "bf3a183c44a2577c1a63994c7e87d5a93031820438f34b98530748fe68584acd",
+      "rank": 1,
+      "verdict": "unverified",
+      "note": "Modal ellipsis and comparative recovered; Miss represented by _miss_n_1 and compound. Need decide title representation and review all remaining structure before accepting."
+    },
+    {
+      "case_id": "Q3-710",
+      "source_sha256": "c5ef8eba2bd0d18d2beb8b3d8d35d2301916df6cc54a3edff5930c9de79bde0b",
+      "reading_sha256": "efe8f1a8b351aa1bd3fd02b71b984f5c921e7ab584a295b2e6d1c687111ae381",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "The complement of with coordinates my failure and the embedded how-clause. Rank 1 and remaining nine trees coordinate main clauses instead, MRS and connects acquaint and bore events directly.",
+      "category": "coordination"
+    },
+    {
+      "case_id": "Q3-203",
+      "source_sha256": "d327bd418ab6b9a693a8414d5cfbb1a380c48fbfec18af72781f4564715487f7",
+      "reading_sha256": "a6ef0b5fff2ba413e2d6d52ea05e45d99fe024ae4c1f1b01f161be158a0085a0",
+      "rank": 1,
+      "verdict": "unverified",
+      "note": "Passive increased, she reflected, past-perfect passed and review of it present. Temporal as attachment is to astonishment nominal in MRS; needs context adjudication before accepting or rejecting."
+    },
+    {
+      "case_id": "Q3-740",
+      "source_sha256": "4a0fc28d1861a3f7510a976004d117196be40b834215c39e14804a937b1772ae",
+      "reading_sha256": "3618f6d786bfb56e752f43d444c97d055b55148ced637296f2d0a1d75ef4b776",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "He sneered is an incise attributing quoted speech, not a separate independent event merely coordinated with the quote. Whole MRS _sneered/VBD_u_unknown ARG2 i14 has no anchored speech content, despite structurally recovered imperative and alternative threat.",
+      "category": "reported_speech"
+    },
+    {
+      "case_id": "Q3-58",
+      "source_sha256": "ed96e4c53cf0f16231cbf763f1cf5393bef15e0cd29883f64961ada3ac52dfae",
+      "reading_sha256": "8c0b72bce4aed9b2f6db8ca939fe7aae9a64ccd8faeea8a3949b4ae6faaa4e87",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "As that introduces purpose/result subordinate clause; second I is pronoun subject, Ham proper name. Rank 1 has that determiner and I numeral/card, Ham common noun. All ten trees fail to analyze as that as the intended subordinate construction.",
+      "category": "clause_structure"
+    },
+    {
+      "case_id": "Q3-864",
+      "source_sha256": "9f25779ec0d6c44274a37d71c35f04973406df51cff4106fd65087952790dcee",
+      "reading_sha256": "2923d116052f1d1b9b7108de75e6cd856288e97e7bf2b27e0849311bded95273",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Boy is a vocative and dropping his voice is a participial adjunct with Mr. Dick understood as subject. Rank 1 has boy adverb _boy_a_1, unknown first fragment, drop ARG1 unbound i34; resumed speech not linked to said.",
+      "category": "reported_speech"
+    },
+    {
+      "case_id": "Q3-603",
+      "source_sha256": "4f4941a038ab240691e9161aba62d3dc167fb5e68f059891f2acbef7b68b8315",
+      "reading_sha256": "b93370b7ca4b8d93daae69f74baab9a16a6704a7cd85c48cbafaa584d0ec9ab3",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Discourse fragment introduced by but, to-infinitive return, directional/abstract complement to considerations, comparative dearer modifies plural considerations. Native vp_nfin-frg_c explicitly licenses the fragment; unexpressed subject is not invented."
+    },
+    {
+      "case_id": "Q3-822",
+      "source_sha256": "f5999c1693aee097e16064fe843f49c8407c2b4149b39d099e57948b1079d325",
+      "reading_sha256": "dc8316b07644afe1b65d7630fd51ad5e4820c08dc3392cc5f80ba905b0d356a0",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Three finite declaratives linked by semicolon and and; tone/expressed/indifference with possessives and entire modifier; she/addressed/me/in English; voice/struck/me/as one; relative that I had heard (past perfect, object one) with during my sufferings modifying heard. Native cl-cl_runon_c, cl-cl_crd-t_c, relative construction and MRS links agree."
+    }
+  ]
+}

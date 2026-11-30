@@ -9,3 +9,5 @@
 - Run retained source tests and native benchmark. Historical engine and experimental data are in Git history, not active grammar.
 
 - External linguistic providers are independent observations: no new handcrafted linguistic rules, lexical overrides, synonym substitution or candidate filtering without explicit approval. Evaluation examples must never become implementation rules.
+
+- Primary success metric: Novel-1000 whole-source grammatical correctness, not coverage or isolated semantic metrics. Maintain case-level verdicts (perfect, imperfect, failure, unverified) bound to exact source and output, report all 1000 and explicit errors, and re-review changed outputs. Never infer correctness from provider agreement or lack of opacity; preserve the independent evidence and do not tune production rules to benchmark examples.
