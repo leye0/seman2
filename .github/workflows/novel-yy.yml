@@ -38,7 +38,7 @@ jobs:
           path: ${{ runner.temp }}/baseline
       - name: Install pinned spaCy and native tooling
         run: |
-          python -m pip install -r requirements-canonical.txt 'spacy==3.8.7'
+          python -m pip install -r requirements-canonical.txt 'spacy==3.8.7' 'click==8.1.8'
           python -m pip install https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
           python -m unittest scripts.test_novel_yy -v
           mkdir -p "$RUNNER_TEMP/erg"
