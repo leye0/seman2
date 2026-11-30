@@ -11,6 +11,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+from time import perf_counter
 from urllib.request import Request,urlopen
 from urllib.error import HTTPError
 
@@ -99,7 +100,41 @@ def validate(stage,result,row):
             if text[cursor:].strip(): raise ValueError("Missing final tokens")
     return result
 
-def prompt(stage,source,evidence=None,reference=None,proposal=None):
+
+def compact_evidence(evidence):
+    """Lossless dictionary encoding of duplicate candidate tree/MRS strings.
+
+    Every candidate hash, flag and provider/rank origin remains addressable.
+    Provider observations and source context are unchanged.
+    """
+    tables={"tree":[],"mrs":[]}
+    indexes={k:{} for k in tables}
+    candidates=[]
+    for candidate in evidence["candidates"]:
+        row=dict(candidate)
+        for key in tables:
+            value=row.pop(key)
+            if value not in indexes[key]:
+                indexes[key][value]=len(tables[key])
+                tables[key].append(value)
+            row[key+"_index"]=indexes[key][value]
+        candidates.append(row)
+    return {**evidence,"candidates":candidates,"shared_candidate_strings":tables}
+
+def expand_evidence(evidence):
+    tables=evidence["shared_candidate_strings"]
+    candidates=[]
+    for c in evidence["candidates"]:
+        row=dict(c)
+        for key in ("tree","mrs"):
+            row[key]=tables[key][row.pop(key+"_index")]
+        candidates.append(row)
+    return {k:v for k,v in evidence.items() if k not in ("candidates","shared_candidate_strings")} | {"candidates":candidates}
+
+def encode(value):
+    return json.dumps(value,ensure_ascii=False,separators=(",",":"))
+
+def prompt(stage,source,evidence=None,reference=None,proposal=None,*,compact=False):
     check_source(source)
     # Do not accidentally leak provider data into blind references.
     source={k:source[k] for k in ("case_id","source_sha256","target","book_id","book_span","context_before","context_after")}
@@ -113,7 +148,14 @@ def prompt(stage,source,evidence=None,reference=None,proposal=None):
         return common+"Independently annotate the complete target from source and context alone. Record uncertainty. DATA:\n"+json.dumps(source,ensure_ascii=False)
     if stage=="synthesize":
         if any(evidence[k]!=source[k] for k in ("case_id","source_sha256","target")): raise ValueError("Evidence drift")
-        return common+"Construct a complete separate grammatical representation using all available provider evidence. Resolve conflicts using the source and context; cite provider/reading hashes or explicitly mark source-based correction. Do not fabricate native MRS. DATA:\n"+json.dumps(evidence,ensure_ascii=False)
+        instruction=common+"Construct a complete separate grammatical representation using all available provider evidence. Resolve conflicts using the source and context; cite provider/reading hashes or explicitly mark source-based correction. Do not fabricate native MRS. "
+        if compact:
+            packed=compact_evidence(evidence)
+            if expand_evidence(packed)!=evidence:
+                raise ValueError("Lossless evidence compression failed")
+            instruction+="Each candidate's tree_index and mrs_index are zero-based indices into shared_candidate_strings.tree and .mrs. All candidates are preserved. "
+            return instruction+"DATA:\n"+encode(packed)
+        return instruction+"DATA:\n"+json.dumps(evidence,ensure_ascii=False)
     if stage=="verify":
         for obj in (reference,proposal):
             if any(obj[k]!=source[k] for k in ("case_id","source_sha256")): raise ValueError("Proposal drift")
@@ -124,13 +166,15 @@ def prompt(stage,source,evidence=None,reference=None,proposal=None):
              {"source":source,"reference":reference,"proposal":proposal},ensure_ascii=False)
     raise ValueError("Unknown stage")
 
-def request(model,stage,body,key,max_tokens):
+def request(model,stage,body,key,max_tokens,*,reasoning='default'):
     payload={"model":model,"messages":[{"role":"system","content":SYSTEM},{"role":"user","content":body}],
              "temperature":0,"max_tokens":max_tokens,
              "provider":{"require_parameters":True,"allow_fallbacks":False,
                          "max_price":{"prompt":0.30,"completion":1.0}},
              "response_format":{"type":"json_schema","json_schema":{"name":"grammar_"+stage,
                  "strict":True,"schema":schema(stage)}}}
+    if reasoning!='default':
+        payload['reasoning']={'enabled':reasoning=='on'}
     req=Request(ENDPOINT,data=json.dumps(payload).encode(),headers={"Authorization":"Bearer "+key,
              "Content-Type":"application/json"},method="POST")
     with urlopen(req,timeout=180) as resp:
@@ -148,6 +192,8 @@ def main():
     p.add_argument("--max-tokens",type=int,default=6000)
     p.add_argument("--reference",type=Path)
     p.add_argument("--proposal",type=Path)
+    p.add_argument("--compact",action="store_true",help="Losslessly deduplicate repeated candidate trees and MRS")
+    p.add_argument("--reasoning",choices=["default","off","on"],default="default")
     p.add_argument("--execute",action="store_true")
     a=p.parse_args()
     if not 1<=a.limit<=1000 or not 1<=a.workers<=16 or not 1<=a.max_tokens<=12000:
@@ -170,13 +216,13 @@ def main():
                 continue
             if a.model in (rr["requested_model"],pp["requested_model"]):
                 raise ValueError("Verifier must use a distinct model (prefer a different family)")
-        body=prompt(a.stage,c,ev.get(cid),rr["analysis"] if rr else None,pp["analysis"] if pp else None)
+        body=prompt(a.stage,c,ev.get(cid),rr["analysis"] if rr else None,pp["analysis"] if pp else None,compact=a.compact)
         tasks.append((c,body))
     a.out.mkdir(parents=True,exist_ok=True)
     plan={"stage":a.stage,"model":a.model,"requests":len(tasks),"workers":a.workers,
           "input_utf8_bytes":sum(len((SYSTEM+b).encode()) for _,b in tasks),
           "max_completion_tokens_total":len(tasks)*a.max_tokens,
-          "execute":a.execute,"case_ids":[c["case_id"] for c,_ in tasks]}
+          "execute":a.execute,"compact":a.compact,"reasoning":a.reasoning,"case_ids":[c["case_id"] for c,_ in tasks]}
     (a.out/"plan.json").write_text(json.dumps(plan,indent=2)+"\n")
     print(json.dumps(plan,indent=2))
     if not a.execute: return
@@ -187,8 +233,9 @@ def main():
     def run(task):
         c,body=task
         row={"case_id":c["case_id"],"source_sha256":c["source_sha256"],"stage":a.stage,"requested_model":a.model}
+        started=perf_counter()
         try:
-            raw=request(a.model,a.stage,body,key,a.max_tokens)
+            raw=request(a.model,a.stage,body,key,a.max_tokens,reasoning=a.reasoning)
             row["response"]=raw
             choice=raw["choices"][0]
             if choice["finish_reason"]!="stop": raise ValueError("Incomplete completion")
@@ -199,6 +246,7 @@ def main():
         except Exception as exc:
             # Never log auth headers, secrets or full request exceptions.
             row.update(status="error",error=type(exc).__name__+": "+str(exc)[:200])
+        row["elapsed_seconds"]=round(perf_counter()-started,3)
         return row
     from concurrent.futures import as_completed
     with output.open("x") as f,ThreadPoolExecutor(max_workers=a.workers) as pool:
@@ -207,10 +255,16 @@ def main():
             row=future.result()
             f.write(json.dumps(row,ensure_ascii=False)+"\n")
             f.flush()
-            print(row["case_id"],row["status"],flush=True)
+            print(row["case_id"],row["status"],row["elapsed_seconds"],row.get("error",""),flush=True)
     rows=read(output)
     usages=[r.get("response",{}).get("usage",{}) for r in rows.values()]
-    summary={"requests":len(rows),"valid":sum(r["status"]=="ok" for r in rows.values()),
+    from collections import Counter
+    from statistics import median
+    summary={"error_counts":dict(Counter(r.get("error","unknown") for r in rows.values() if r["status"]!="ok")),
+             "finish_reasons":dict(Counter(r.get("response",{}).get("choices",[{}])[0].get("finish_reason","missing") for r in rows.values() if r.get("response",{}).get("choices"))),
+             "median_request_seconds":median([r["elapsed_seconds"] for r in rows.values()]) if rows else None,
+             "reasoning_tokens":sum((u.get("completion_tokens_details") or {}).get("reasoning_tokens") or 0 for u in usages),
+             "requests":len(rows),"valid":sum(r["status"]=="ok" for r in rows.values()),
              "prompt_tokens":sum(u.get("prompt_tokens") or 0 for u in usages),
              "completion_tokens":sum(u.get("completion_tokens") or 0 for u in usages),
              "reported_cost_usd":sum(u.get("cost") or 0 for u in usages),

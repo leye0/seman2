@@ -40,3 +40,7 @@ The workflow runs reference and synthesis; verifier can be invoked with
 --stage verify --reference PATH/results.jsonl --proposal PATH/results.jsonl
 --model OTHER_MODEL --execute. Start with 20, inspect validity, independent
 quality and actual costs before scaling to 1000. No API calls at push.
+
+## Throughput improvements
+
+Optional `--compact` losslessly dictionary-encodes identical tree and MRS strings across candidates, preserving hashes, ranks, flags and all observations. The dry-run reports full versus compact prompt bytes, including a 1000-case compact plan. Optional `--reasoning off` is a provider-dependent experimental setting, not assumed equivalent in quality. Each request records elapsed time, finish reasons, errors and reported reasoning-token usage. No additional paid calls are launched by these changes; the first pilot is immutable.

@@ -1,6 +1,6 @@
 import unittest
 from hashlib import sha256
-from scripts.novel_openrouter import prompt,validate,AXES
+from scripts.novel_openrouter import prompt,validate,AXES,compact_evidence,expand_evidence
 
 class PilotTests(unittest.TestCase):
     def setUp(self):
@@ -22,3 +22,12 @@ class PilotTests(unittest.TestCase):
         r={k:self.source[k] for k in ("case_id","source_sha256")}
         r.update(verdict="perfect",errors=[{}],note="error")
         with self.assertRaises(ValueError): validate("verify",r,self.source)
+
+    def test_compact_evidence_is_lossless(self):
+        e={**self.source,"syntax":{"native_tasks":{}},"candidates":[
+            {"reading_sha256":"one","tree":"same tree","mrs":"mrs one","origins":[{"native_rank":1}],"quality_flags":[]},
+            {"reading_sha256":"two","tree":"same tree","mrs":"mrs two","origins":[{"native_rank":2}],"quality_flags":["unknown"]}]}
+        packed=compact_evidence(e)
+        self.assertEqual(packed["shared_candidate_strings"]["tree"],["same tree"])
+        self.assertEqual(expand_evidence(packed),e)
+        self.assertIn("tree_index",prompt("synthesize",self.source,e,compact=True))

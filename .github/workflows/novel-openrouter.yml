@@ -44,6 +44,8 @@ jobs:
           python -m unittest scripts.test_novel_openrouter -v
           python -m scripts.novel_openrouter --packets "$RUNNER_TEMP/packets" --out "$RUNNER_TEMP/plan-reference" --stage reference
           python -m scripts.novel_openrouter --packets "$RUNNER_TEMP/packets" --out "$RUNNER_TEMP/plan-synthesis" --stage synthesize
+          python -m scripts.novel_openrouter --packets "$RUNNER_TEMP/packets" --out "$RUNNER_TEMP/plan-compact" --stage synthesize --compact --reasoning off
+          python -m scripts.novel_openrouter --packets "$RUNNER_TEMP/packets" --out "$RUNNER_TEMP/plan-full-compact" --stage synthesize --compact --limit 1000
       - name: Explicit opt-in paid pilot
         if: github.event_name == 'workflow_dispatch' && inputs.execute
         env:
