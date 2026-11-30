@@ -1,0 +1,49 @@
+name: Native MRS and PropBank inventory evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'superparser/scripts/gap_mrs_propbank_audit.py'
+      - 'superparser/scripts/test_gap_mrs_propbank_audit.py'
+      - '.github/workflows/gap-mrs-propbank.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: superparser
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: propbank/propbank-frames
+          ref: ccafedadc65bbb73e8b0dfff47ade8bf4ae7db3e
+          path: external-propbank
+          persist-credentials: false
+      - run: test "$(git -C external-propbank rev-parse HEAD)" = ccafedadc65bbb73e8b0dfff47ade8bf4ae7db3e
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46160665707'
+          github-token: ${{ github.token }}
+          pattern: gap-*
+          path: ${{ runner.temp }}/frozen
+      - run: |
+          python -m pip install -r requirements-canonical.txt
+          python -m unittest scripts.test_gap_mrs_propbank_audit -v
+          python -m scripts.install_role_resources "$RUNNER_TEMP/roles"
+      - run: python -m scripts.gap_mrs_propbank_audit --campaign "$RUNNER_TEMP/frozen/gap-campaign-input" --report "$RUNNER_TEMP/frozen/gap-campaign-report" --erg "$RUNNER_TEMP/frozen/gap-erg" --propbank external-propbank --role-data "$RUNNER_TEMP/roles" --out "$RUNNER_TEMP/result"
+      - run: cp external-propbank/LICENSE "$RUNNER_TEMP/result/PROPBANK_LICENSE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gap-mrs-propbank-evidence
+          path: ${{ runner.temp }}/result/
+          retention-days: 30
