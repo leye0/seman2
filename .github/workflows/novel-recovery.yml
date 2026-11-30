@@ -1,12 +1,6 @@
 name: Novel-1000 native recovery and independent syntax
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'superparser/scripts/novel_recovery.py'
-      - 'superparser/scripts/test_novel_recovery.py'
-      - '.github/workflows/novel-recovery.yml'
 permissions:
   contents: read
   actions: read

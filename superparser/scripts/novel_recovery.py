@@ -136,10 +136,10 @@ def syntax(a):
     batch=[]
     def process(batch,out):
         texts=[c["source_text"] for c in batch]
-        native=model.backend(texts,tasks=["tok","lem","pos","udep","con"])
+        native=model.backend(texts,tasks=["tok","lem","pos","dep","con"])
         keys=list(native)
         tok=[k for k in keys if k=="tok" or k.startswith("tok/")]
-        if len(tok)!=1 or not all(any(k==t or k.startswith(t+"/") for k in keys) for t in ("lem","pos","udep","con")):
+        if len(tok)!=1 or not all(any(k==t or k.startswith(t+"/") for k in keys) for t in ("lem","pos","dep","con")):
             raise ValueError("Unexpected native tasks "+repr(keys))
         if any(len(v)!=len(batch) for v in native.values()):
             raise ValueError("Native batch cardinality drift")
@@ -166,7 +166,7 @@ def syntax(a):
             process(batch,out)
     if stats["cases"]!=1000:
         raise ValueError("Incomplete syntax inventory")
-    report={"manifest_sha256":MANIFEST,"provider":model.provenance,"tasks":["tok","lem","pos","udep","con"],
+    report={"manifest_sha256":MANIFEST,"provider":model.provenance,"tasks":["tok","lem","pos","dep","con"],
             "counts":stats,"seconds":perf_counter()-start,
             "peak_rss_kib":resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
             "interpretation":"Independent syntax observations, not a new Seman2 grammatical engine or correctness verdict."}

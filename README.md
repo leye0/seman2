@@ -46,3 +46,7 @@ Optional [GlossBERT provider](docs/WSD.md), using WordNet and native upstream ne
 ### Semantic role labeling
 
 Optional [HanLP ModernBERT SRL](docs/SRL.md) exposes native predicate-argument frames independently of ERG and GlossBERT.
+
+### Independent grammatical syntax
+
+Optional `--syntax` attaches HanLP token, lemma, POS, UD dependency and constituency observations plus per-native-reading bracket agreement. It never changes native rank. See [methodology](docs/NOVEL1000_SYNTAX_AGREEMENT.md).

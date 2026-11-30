@@ -14,6 +14,7 @@ def main():
     p.add_argument("--knowledge",action="store_true",help="Attach independent local lexical, POS and NER observations")
     p.add_argument("--wiktionary-word",action="append",default=[],help="Explicit online Wiktionary lookup; repeat for more words")
     p.add_argument("--wsd",action="store_true",help="Run upstream contextual WSD on content-word tokens (requires local knowledge and WSD dependencies)")
+    p.add_argument("--syntax",action="store_true",help="Attach independent HanLP syntax and native reading agreement without reranking")
     p.add_argument('--srl',action='store_true',help='Attach independent neural semantic role labels')
     p.add_argument('--role-resources',metavar='DIRECTORY',help='Optional pinned VerbAtlas/SemLink local tables; requires --wsd')
     args=p.parse_args()
@@ -30,9 +31,18 @@ def main():
     if args.role_resources:
         from .role_resources import RoleResources
         result['role_resources']=RoleResources(args.role_resources).inspect_wsd(result['wsd'])
-    if args.srl:
+    if args.srl or args.syntax:
         from .srl import SRL
-        result['srl']=SRL().inspect(text)
+        provider=SRL()
+        if args.srl:
+            result['srl']=provider.inspect(text)
+        if args.syntax:
+            from .syntax import Syntax,syntax_agreement
+            units=[u for u in result["units"] if u.get("whole") is not None]
+            observations=Syntax(srl=provider).inspect_many([u["source_text"] for u in units])
+            for unit,obs in zip(units,observations,strict=True):
+                unit["external_syntax"]=obs
+                unit["syntax_agreement"]=syntax_agreement(unit["whole"],obs)
     if args.wiktionary_word:
         from .knowledge import Wiktionary
         wiki=Wiktionary()
