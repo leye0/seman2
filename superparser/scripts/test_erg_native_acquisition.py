@@ -27,9 +27,11 @@ class NativeAcquisitionTests(unittest.TestCase):
                 entry("four","existing","_existing_n_test"))
             native=({"existing":{"n_-_c_le"}},{"n_-_c_le":{"ARG0 x { IND + }"}},
                     set(),{},{"n_-_c_lexent":{"n_-_c_le"}})
-            rows,reason=upstream_rows(None,source,native,{}, {})
+            rows,reason=upstream_rows(None,source,native,{"rune":Counter(NOUN=1),
+                "duplicate":Counter(NOUN=1)}, {})
             self.assertEqual([r["lemma"] for r in rows],["rune"])
             self.assertEqual(rows[0]["type"],"n_-_c_le")
+            self.assertIsNone(rows[0]["signature"])
             self.assertEqual(reason["multiple_upstream_entries"],2)
 
 if __name__=="__main__":

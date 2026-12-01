@@ -23,10 +23,11 @@ SIMPLE = re.compile(
     r'\s*PHON\.ONSET\s+(con|voc)\s*\]\s*\]\s*\.\s*',
     re.S,
 )
-ALIAS = re.compile(r"(?m)^[ \t]*([^\s:]+)[ \t]*:=[ \t]*([^\s.]+)[ \t]*\.[ \t]*$")
+ALIAS = re.compile(r"(?m)^[ \t]*([^\s:]+)[ \t]*:=[ \t\r\n]*([^\s.]+)[ \t\r\n]*\.[ \t]*$")
 WORD = re.compile(r"[a-z]+")
 
 def cleaned(text):
+    text = re.sub(r"#\|[\s\S]*?\|#", "", text)
     text = re.sub(r'"""[\s\S]*?"""', "", text)
     return re.sub(r"(?m)^[ \t]*;[^\n]*", "", text)
 
@@ -64,6 +65,7 @@ def native_data(grammar):
         for name, typ, body in entries(path):
             ids.add(name)
             type_names.add(typ)
+            type_sigs[typ]  # a used native type can lack a surface SEM-I exemplar
             orth = ORTH.search(body)
             if orth:
                 orths[orth[1].lower()].add(typ)
@@ -71,9 +73,10 @@ def native_data(grammar):
             if pred and pred[1][:-4] in smi:
                 type_sigs[typ].update(smi[pred[1][:-4]])
     parents = defaultdict(set)
-    for child, parent in ALIAS.findall(cleaned((grammar/"letypes.tdl").read_text())):
-        if child in type_names:
-            parents[parent].add(child)
+    for file in ("letypes.tdl", "lextypes.tdl"):
+        for child, parent in ALIAS.findall(cleaned((grammar/file).read_text())):
+            if child in type_names:
+                parents[parent].add(child)
     return orths, type_sigs, ids, smi, parents
 
 def supported(lemma, pos, native_types, lemmas, forms, extra_forms=()):
@@ -146,9 +149,6 @@ def upstream_rows(grammar, source, native, lemmas, forms):
                 reasons["no_unique_native_type"]+=1
                 continue
             base=next(iter(matches))
-        if len(type_sigs[base])!=1:
-            reasons["no_unique_native_semantic_signature"]+=1
-            continue
         if word in orths:
             reasons["existing_native_orthography"]+=1
             continue
@@ -159,9 +159,16 @@ def upstream_rows(grammar, source, native, lemmas, forms):
         if not ok:
             reasons[why]+=1
             continue
+        # In this first parsing-only port, admit independent corpus-attested
+        # entries. Do not infer a semantic interface signature from a lexical
+        # type's heterogeneous legacy predicates. HPSG supplies native MRS.
+        if not lemmas.get(word, Counter())[pos]:
+            reasons["no_independent_attestation"]+=1
+            continue
         grouped[word].append({"lemma":word,"entry":name,"predicate":predicate[:-4],
             "onset":onset,"pos":pos,"type":base,"upstream_type":typ,
-            "signature":next(iter(type_sigs[base])),
+            "signature":None, "semantic_interface_status":"not_extended_parse_only",
+            "native_type_observed_signatures":sorted(type_sigs[base]),
             "train_lemma_pos":dict(lemmas.get(word,{})),
             "train_surface_pos":dict(forms.get(word,{}))})
     selected=[]
@@ -173,14 +180,11 @@ def upstream_rows(grammar, source, native, lemmas, forms):
             continue
         selected.append(rows[0])
         reasons["accepted"]+=1
-    if not selected:
-        raise ValueError("No compatible upstream lexical entries")
+    print(json.dumps({"upstream_decisions":dict(reasons)},indent=2))
     return selected,reasons
 
 def emit(out, rows, reasons, provenance):
     out.mkdir(parents=True,exist_ok=True)
-    if not rows:
-        raise ValueError("Empty inventory")
     names=[r["entry"] for r in rows]
     predicates=[r["predicate"] for r in rows]
     if len(set(names))!=len(names) or len(set(predicates))!=len(predicates):
@@ -188,7 +192,7 @@ def emit(out, rows, reasons, provenance):
     tdl="".join('{entry} := {type} &\n  [ ORTH < "{lemma}" >,\n'
         '    SYNSEM [ LKEYS.KEYREL.PRED "{predicate}_rel", PHON.ONSET {onset} ] ].\n\n'.format(**r)
         for r in rows)
-    smi="".join("  {predicate} : {signature}.\n".format(**r) for r in rows)
+    smi="".join("  {predicate} : {signature}.\n".format(**r) for r in rows if r["signature"] is not None)
     (out/"extension.tdl").write_text(tdl)
     (out/"extension.smi").write_text(smi)
     result={"entries":rows,"added_entries":len(rows),"pos_counts":dict(Counter(r["pos"] for r in rows)),
@@ -205,8 +209,10 @@ def apply(grammar, inventory):
         raise ValueError("Unexpected native grammar source state")
     (grammar/"seman2-native-extension.tdl").write_text((inventory/"extension.tdl").read_text())
     top.write_text(text.replace(marker,marker+'\n:include "seman2-native-extension".'))
-    with (grammar/"etc/surface.smi").open("a") as f:
-        f.write("\n;;; Independent Seman2 lexical acquisition\n"+(inventory/"extension.smi").read_text())
+    smi=(inventory/"extension.smi").read_text()
+    if smi:
+        with (grammar/"etc/surface.smi").open("a") as f:
+            f.write("\n;;; Independent Seman2 lexical acquisition\n"+smi)
 
 def prepare(grammar, data, source, out, variant):
     training=sorted((data/"train").glob("*.conllu"))
@@ -225,6 +231,8 @@ def prepare(grammar, data, source, out, variant):
         "source":"delph-in/erg lex-new.tdl and letypes-wn-*",
         "upstream_sha256":{p.name:digest(p) for p in [source/"lex-new.tdl",*sorted(source.glob("letypes-wn-*.tdl"))]}})
     if variant!="baseline":
+        if not json.loads((out/variant/"inventory.json").read_text())["entries"]:
+            raise ValueError("Selected native extension is empty")
         apply(grammar,out/variant)
 
 def heldout_cases(data, inventory, limit=80):

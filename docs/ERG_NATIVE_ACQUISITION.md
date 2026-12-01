@@ -21,9 +21,10 @@ same baseline ERG 2025 source and ACE 0.9.34:
    https://github.com/delph-in/erg/tree/13b615ab607374ed7cafe753830e23043a22b71d
    The standard english.tdl does not load these inventories yet. Port only
    unique single-word entries with a compatible existing native lexical type
-   (or a unique equivalent of its upstream one-parent alias) and unambiguous
-   native SEM-I signature. Preserve upstream predicate, orthography, onset
-   and lexical type provenance. No guessed verb valency; complex entries,
+   (or a unique equivalent of its upstream one-parent alias) and independent train-corpus attestation. Preserve upstream predicate, orthography, onset
+   and lexical type provenance. The port is parsing-only: no new SEM-I
+   signatures are inferred, because a native type has heterogeneous signatures
+   across predicates. No guessed verb valency; complex entries,
    new types, existing words and competing senses are deferred. This is a
    deliberately limited backport, not the complete experimental WordNet grammar.
    See https://delph-in.github.io/docs/erg/ErgLeTypes/ for native lexical types.
@@ -39,3 +40,12 @@ Next native mechanism to investigate after evidence: ERG's own MaxEnt
 redwoods.mem ranking and native lexical filtering. Existing filtering can
 suppress generic entries when a native entry is introduced; that is one
 reason lexical growth alone need not be monotonic.
+
+First run 46773450732: retained tests passed and the guarded inventory
+contained 5,174 entries. The upstream admission gate admitted none because
+native types have multiple SEM-I signatures and native alias definitions
+span multiple lines in both letypes.tdl and lextypes.tdl. Corrected alias
+reading and replaced the inappropriate signature-union gate with a native
+parsing-only port of independent corpus-attested entries. The baseline SEM-I
+is unchanged for the upstream variant; generation and SEM-I completeness are
+not certified. Guarded and baseline can continue even if upstream is empty.
