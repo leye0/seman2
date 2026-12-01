@@ -5,7 +5,7 @@
   "enriched_artifact": 15543371217,
   "comparison_artifact": 15544920551,
   "reviewer": "developer direct, preliminary, not independently adjudicated",
-  "selection": "Contrasting exact native rank-one readings chosen to investigate observed changes, not representative of whole corpus; no benchmark rule generation.",
+  "selection": "Contrasting exact native rank-one readings chosen to investigate observed changes, not representative of whole corpus; no benchmark rule generation. Additional examples distinguish lexical knowledge gain from grammatical correctness and explicitly review erroneous coverage recoveries.",
   "cases": [
     {
       "case_id": "Q3-74",
@@ -61,6 +61,76 @@
         "reading_sha256": "e2063e671f1585a17785bdb0a4d94dede95a4b8bfcf84b3870e4e7f315d654c1",
         "verdict": "perfect",
         "note": "Same grammatical structure, lexical predicate replaces correct generic noun. No whole grammatical gain."
+      }
+    },
+    {
+      "case_id": "Q3-255",
+      "source_sha256": "466613753640c3543db22fa25db227ece3d6b05e7ce24adae180d3a29e31ea9f",
+      "baseline": {
+        "reading_sha256": "73e1148aff1f4dce6550b38bce50ecff3bd55d33068131762631738f59b04434",
+        "verdict": "perfect",
+        "note": "The apparition is subject of past passive was explained; soon is an adjunct to explain. The native generic_mass_count_noun and n_ms-cnt_ilr correctly license a singular count noun. The unexpressed passive agent and recipient are not errors."
+      },
+      "enriched": {
+        "reading_sha256": "b9080210e4c00efc55819002efd5594a6a380af0a0f1111222e8d5c0afa5dfa2",
+        "verdict": "perfect",
+        "note": "Identical grammatical relations; n_sg_ilr and the explicit apparition predicate replace the generic noun. Lexical knowledge improvement, not a whole grammatical transition."
+      }
+    },
+    {
+      "case_id": "Q3-356",
+      "source_sha256": "cc175843798bc782bcd6923d4b8559d2276765448f23bcd15269e061ec30df94",
+      "baseline": {
+        "reading_sha256": null,
+        "verdict": "failure",
+        "note": "No native whole result."
+      },
+      "enriched": {
+        "reading_sha256": "c077fb321c271483ab24c85a6fad4dd16091a87978b8249629064624cde0252d",
+        "verdict": "imperfect",
+        "note": "Audible and variable are adjectives modifying voice, with concessive coordination. Native analysis instead has audible noun as object of in, although as preposition and variable as a nominal compound modifier. Also to plead is a purpose adjunct rather than the controlled complement of was desired. Coverage recovery is not correctness."
+      }
+    },
+    {
+      "case_id": "Q3-359",
+      "source_sha256": "6ba22d6151fcb22c76f023b513baba4838d277ff98a5c878da3bf37c361f70fa",
+      "baseline": {
+        "reading_sha256": null,
+        "verdict": "failure",
+        "note": "No native whole result."
+      },
+      "enriched": {
+        "reading_sha256": "2a165cec1e01394dc17c08799fef3c5c01e970635aadf350b43f364191492880",
+        "verdict": "imperfect",
+        "note": "The sight is subject of finite had and the effect its object. In nature modifies the awful and majestic; cares is plural nominal object of forget modified by passing. Native analysis makes in a noun, nature subject of had inside relative structure, and cares the main finite verb. Explicit new lexical hypothesis corrupts the whole structure."
+      }
+    },
+    {
+      "case_id": "Q3-951",
+      "source_sha256": "3e2d40097f256ae09c1f8e5f51d711c1fef4e2866e76645c7600e91acaf30678",
+      "baseline": {
+        "reading_sha256": "8bebc3592ce67ff912ea67e21fa61136a5b744125cd6d07c71a9bf15b4010a30",
+        "verdict": "imperfect",
+        "note": "Look at my torturer is the content of the reporting verb replied, not an independent imperative conjoined with a narration. MRS implicit_conj joins imperative and reply event, while reply has only its speaker ARG1. Torturer is already a generic noun."
+      },
+      "enriched": {
+        "reading_sha256": "48b0724d7ad906b5f3347c2372106155ceae445f3c8a444b113bb5378f9695a0",
+        "verdict": "imperfect",
+        "note": "Explicit torturer noun predicate replaces generic noun, but the missing speech-content relation persists; no whole grammatical improvement."
+      }
+    },
+    {
+      "case_id": "Q3-34",
+      "source_sha256": "5a6c81534b0c07e498838abc7dbe6292136e8069bad948f40780ad663e8fba3a",
+      "baseline": {
+        "reading_sha256": "561664957445e3508f8be90f75c574299b35bf6abb9af4013637d7e996298503",
+        "verdict": "unverified",
+        "note": "At all in danger is correctly represented as degree modifier and preposition, and being hanged is passive. Whether fragment and implicit patient relation need context adjudication before whole acceptance."
+      },
+      "enriched": {
+        "reading_sha256": "edea795afb659fee6ad941643d9ea5185fc9a915607c388b344f9f5a4c042e07",
+        "verdict": "imperfect",
+        "note": "At all no longer a degree modifier; in becomes noun compounded with danger under all determiner. This is an unequivocal grammatical error irrespective of the uncertain fragment context."
       }
     }
   ]
