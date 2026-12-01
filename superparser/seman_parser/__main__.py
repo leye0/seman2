@@ -19,7 +19,11 @@ def main():
     p.add_argument('--role-resources',metavar='DIRECTORY',help='Optional pinned VerbAtlas/SemLink local tables; requires --wsd')
     p.add_argument("--lexical-bridge",action="store_true",help="Link published WordNet entries and expressions to HanLP and native MRS source anchors")
     p.add_argument("--propbank-frames",metavar="DIRECTORY",help="Verified PropBank checkout for publisher aliases; requires --lexical-bridge")
+    p.add_argument("--integrated-grammar",action="store_true",help="Expose selected source-anchored grammar with native morphology and separate lexical/ERG evidence")
     args=p.parse_args()
+    if args.integrated_grammar:
+        args.syntax=True
+        args.lexical_bridge=True
     if args.lexical_bridge and not args.syntax: p.error("--lexical-bridge requires --syntax")
     if args.propbank_frames and not args.lexical_bridge: p.error("--propbank-frames requires --lexical-bridge")
     if args.role_resources and not args.wsd: p.error('--role-resources requires --wsd')
@@ -52,7 +56,11 @@ def main():
                 bridge=LexicalBridge(propbank=PropBank(args.propbank_frames) if args.propbank_frames else None,knowledge=knowledge)
             units=[u for u in result["units"] if u.get("whole") is not None]
             observations=Syntax(srl=provider).inspect_many([u["source_text"] for u in units])
-            for unit,obs in zip(units,observations,strict=True):
+            morphologies=[None]*len(units)
+            if args.integrated_grammar:
+                from .integrated_grammar import Morphology,compose
+                morphologies=list(Morphology(nlp=knowledge.nlp if knowledge else None).inspect_many(u["source_text"] for u in units))
+            for unit,obs,morph in zip(units,observations,morphologies,strict=True):
                 unit["external_syntax"]=obs
                 try:
                     unit["grammar_graph"]=project_grammar(obs)
@@ -60,6 +68,9 @@ def main():
                     unit["grammar_graph"]={"status":"invalid_provider_structure","source_sha256":obs["source_sha256"],"error":str(exc)}
                 if bridge:
                     unit["lexical_bridge"]=bridge.inspect(obs,unit["whole"]["results"])
+                if args.integrated_grammar:
+                    readings=unit["whole"]["results"]
+                    unit["integrated_grammar"]=compose(obs,morph,readings[0] if readings else None,unit["lexical_bridge"])
                 unit["syntax_agreement"]=syntax_agreement(unit["whole"],obs)
     if args.wiktionary_word:
         from .knowledge import Wiktionary
