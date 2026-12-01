@@ -1,0 +1,38 @@
+name: Novel-1000 source anchored grammar graph
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'superparser/seman_parser/grammar_graph.py'
+      - 'superparser/scripts/test_grammar_graph.py'
+      - 'superparser/scripts/novel_grammar_graph.py'
+      - '.github/workflows/novel-grammar-graph.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: superparser
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'nltk==3.9.2'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46492946426'
+          github-token: ${{ github.token }}
+          name: novel1000-syntax-agreement
+          path: ${{ runner.temp }}/syntax
+      - run: python -m unittest scripts.test_grammar_graph -v
+      - run: python -m scripts.novel_grammar_graph --syntax "$RUNNER_TEMP/syntax" --out "$RUNNER_TEMP/graphs"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: novel1000-grammar-graphs
+          path: ${{ runner.temp }}/graphs
+          retention-days: 30

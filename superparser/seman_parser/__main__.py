@@ -38,10 +38,12 @@ def main():
             result['srl']=provider.inspect(text)
         if args.syntax:
             from .syntax import Syntax,syntax_agreement
+            from .grammar_graph import project_grammar
             units=[u for u in result["units"] if u.get("whole") is not None]
             observations=Syntax(srl=provider).inspect_many([u["source_text"] for u in units])
             for unit,obs in zip(units,observations,strict=True):
                 unit["external_syntax"]=obs
+                unit["grammar_graph"]=project_grammar(obs)
                 unit["syntax_agreement"]=syntax_agreement(unit["whole"],obs)
     if args.wiktionary_word:
         from .knowledge import Wiktionary
