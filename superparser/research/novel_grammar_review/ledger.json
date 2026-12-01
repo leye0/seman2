@@ -4,7 +4,7 @@
   "baseline_run": 46342891990,
   "baseline_artifact": 15343551188,
   "reviewer": "single model reviewer, preliminary",
-  "method": "Fixed hash order grammar-review-v1; first 40 source units, including one no-result automatically counted. Source and native rank-one tree/MRS inspection, derivation checks for positive judgments. Not blind or independently adjudicated. Whole alternative judgments are separately bound to exact reading hashes.",
+  "method": "Fixed hash order grammar-review-v1; first 40 source units, including one no-result automatically counted. Source and native rank-one tree/MRS inspection, derivation checks for positive judgments. Not blind or independently adjudicated. Whole alternative judgments are separately bound to exact reading hashes. Post-cleanup developer review: six additional covered source units from the same fixed hash order, inspected against exact first tree, MRS and derivation in run 46734452789 / artifact 15535532051. The intervening two no-result cases Q3-487 and Q3-482 remain automatic failures; no fabricated rank-one hashes.",
   "reviews": [
     {
       "case_id": "Q3-726",
@@ -500,6 +500,69 @@
       "verdict": "imperfect",
       "note": "Said takes only well fragment, leaving reported would-I question structurally independent.",
       "category": "reported_speech"
+    },
+    {
+      "case_id": "Q3-176",
+      "source_sha256": "0fc6dca10b6b48b7d28bfe178e9cb06f30312bfe2fbb9022c963eb3dcea435f5",
+      "reading_sha256": "3f7d68655bd5d53d7726f8761fbbe94eeaf52fca4ca6f3f1c47fabc361c41bba",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Four finite coordinated predicates share Elizabeth as subject: listened, wondered, doubted, was impatient for more. Native derivation uses vp_sbrd-prd-pas_c and v_pas_odlr for doubted, giving untensed doubt with unbound ARG1/ARG2; doubt is not the third finite coordinated event.",
+      "category": "coordination",
+      "review_run": 46734452789,
+      "review_artifact": 15535532051
+    },
+    {
+      "case_id": "Q3-268",
+      "source_sha256": "99339de6978754a5b9ea32f5b66cd2c1d3d4904c8811104af4ae26a116f19bd3",
+      "reading_sha256": "b26e28b4f058de25e17d0ee4e70dab746e3fb660f26c57bbc227c8cab4e2be92",
+      "rank": 1,
+      "verdict": "unverified",
+      "note": "Demonstrative subject that, modal could, negation, initial but and auxiliary be are present. Native v_aux-ell-ref_dlr and ellipsis_ref assume an elliptical complement of be; the existential/possibility interpretation must be checked against preceding discourse before accepting.",
+      "review_run": 46734452789,
+      "review_artifact": 15535532051
+    },
+    {
+      "case_id": "Q3-725",
+      "source_sha256": "10d638f42c88f62a8f6c4c82c51e7c0e7adc26e39935f4990b74dd8e9ec5bb5d",
+      "reading_sha256": "43b5a7516cbf72eb1a921f5fe26f00bafa686524d8c20c598353e84358f4ad3e",
+      "rank": 1,
+      "verdict": "unverified",
+      "note": "Both finite clauses, copular NP, coordinated voice/countenance and negated did-prepossess with object me are represented. M. is a title but native named M forms a name compound; prepossess is decomposed by v_v-pre_dlr into possess plus pre-, with in-favour PP attached to the prefix event. Requires deciding whether the title and lexical decomposition omit grammatical information rather than only semantics.",
+      "review_run": 46734452789,
+      "review_artifact": 15535532051
+    },
+    {
+      "case_id": "Q3-857",
+      "source_sha256": "0e6879de633e90b3dd59a3c84fda0ad3dd645f60ef7b7df204c4ca8416bc735e",
+      "reading_sha256": "3020626ae2cd02f772b5a5e6201b0b0474d927d27297e7af48600e8fd294be69",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "And is inside the initial quotation and coordinates its propositional content, not the narrator's act of saying it. Native _and_c ARG2 e7 is the say event, not the copular event e10; say ARG2 qeq h8 reaches only the inner predication. The second imperative has implicit addressee and is not explicitly linked to the speaking turn. The first scope error is sufficient to reject.",
+      "category": "reported_speech",
+      "review_run": 46734452789,
+      "review_artifact": 15535532051
+    },
+    {
+      "case_id": "Q3-279",
+      "source_sha256": "3b427a8d66415d3629ccc5ff3b74342e739d0dd206d096559bd656f5567591a8",
+      "reading_sha256": "e21d231b94c43bf9f3113c08504ac1255b267bd62de1516d6fc56c76a0e2e5d0",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Polar modal question: must with subject-aux inversion (v_aux-sb-inv_dlr, hd_yesno_c), I subject of bare lose, then temporal/discourse modifier of lose event, this demonstrative determiner, admirable attributive adjective and singular being as direct object. MRS modal ARG1 qeq lose label, lose ARG1 speaker and ARG2 being; punctuation and native derivation agree.",
+      "review_run": 46734452789,
+      "review_artifact": 15535532051
+    },
+    {
+      "case_id": "Q3-644",
+      "source_sha256": "6ce4f4bc19bc56aaf3edbc4f5998a9a46243343a0dbb05a4ef28ff2b078f6ec8",
+      "reading_sha256": "34cd1b840169bc0ee32bac83a71b1ddf9e97ff262a57efe29122592ade1c72e1",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "The dash introduces coordinated supplementary predications: my mother almost entirely exposed and both of us within earshot of the inn. Native np_frg_c and np-np_crd-t_c produce a nominal conjunction under unknown, treating both exposed and within-earshot as nominal modifiers rather than predicates. Also loc_nonsp there ARG1 x10 points to we, not the stay event e24.",
+      "category": "clause_structure",
+      "review_run": 46734452789,
+      "review_artifact": 15535532051
     }
   ],
   "alternative_reviews": [
