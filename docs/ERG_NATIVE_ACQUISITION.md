@@ -2,8 +2,8 @@
 
 Run 46750379207 compiled 5,916 new count-noun entries but changed coverage
 from 957 to 955 (4 recoveries, 6 losses). 898 common covered cases retain
-exactly the same tree and MRS; 49 have changed tree or MRS (the 917 exact
-reading hash changes are mostly not grammatical changes: native derivations
+exactly the same tree and MRS; 53 have changed tree or MRS (the 917 changed-first
+reading hash comparisons are mostly not demonstrably grammatical changes: native derivations
 also contain chart identifiers and scores). Do not deploy the first inventory.
 
 The new experiment tests two separate native source extensions, against the
