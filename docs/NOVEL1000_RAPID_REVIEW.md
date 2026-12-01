@@ -1,46 +1,41 @@
-# Rapid path to whole-source grammatical correctness
+# Developer-led Novel-1000 review
 
-Stop serial lexical and resource experiments as the primary workflow. Use
-all existing observations in parallel over the frozen 1000. First generate
-independent source-only reference proposals with context; separately review
-the actual whole native readings and compare the proposals. Use a different
-model/reviewer for adjudication. Accept no incomplete or unresolved candidate
-as perfect. Check every changed output and preserve previous correct outputs.
-Human or expert adjudication remains necessary for a certified 100% score.
+Generate the existing source/context and native evidence packets with the
+offline parallel review export. It does not call any API. Read the actual
+source and its complete returned analysis directly. Inspect native
+derivation and other independent provider observations when necessary.
+Record a concrete explanation of each grammatical error or omission and
+bind each judgment to the exact source and reading hashes in the existing
+review ledger. Mark uncertain cases unverified. A correct alternative is
+not a correct selected reading until selected and reviewed.
 
-The export produces reference.jsonl (1000 blind packets), evidence.jsonl
-(same sources, native candidates with exact hashes and independent HanLP),
-and two review prompts. Context is from the pinned cleaned books. All full
-native derivations remain in the referenced original artifacts. No external
-API is called and no money is spent by export. Source-only annotation and
-candidate review are independent stages; never show prior benchmark verdicts
-to the reference annotator. Use model/API batching and parallelism if approved.
-Do not use these benchmark references as case-specific production rules.
+Use errors to improve reusable interoperability and published linguistic
+inventories rather than adding benchmark-specific grammar rules. Run
+retained tests and the frozen native benchmark after changes, re-review
+changed outputs, and preserve earlier verified judgments only for exactly
+identical outputs. Report perfect, imperfect, failure and unverified
+counts over all 1000. Manual developer judgments are provisional research
+judgments, not independently certified gold.
 
-The user clarified that ERG exclusivity was not intended. Existing tools and reusable, extensible linguistic inventories are preferred, not mandatory. A consolidated grammatical representation may use multiple engines and model-based corrections; preserve native outputs, provenance, ambiguity and disagreements. No benchmark-specific or granular handcrafted rules.
+OpenRouter remains available through the existing repository secret for
+explicitly justified ad hoc assistance, but has no automatic grading,
+diagnostic, correction or production role.
 
-## MiMo pilot
+## Cleanup decision
 
-The source/evidence export completed (run 46522050440): 1,000 sources, 9,095
-per-source distinct readings, 34 without native candidates. The new
-novel_openrouter script defaults to a no-network dry run for 20 fixed
-hash-ordered sources. Separate blind reference and synthesis requests use
-xiaomi/mimo-v2.6-flash, strict JSON schema and exact source span checks.
-The third stage accepts both result files and requires a distinct verifier
-model; prefer a different model family. All responses/usage are retained.
-No model judgments are certified gold. Schema v1 is a research proposal
-format, not yet the production grammatical representation.
+Restore the pre-OpenRouter tree at 86ea45bdeb5c4b612f02eaa0a69aa4381f95ae1d
+as a normal forward commit, with this document and the updated contract.
+Remove all later experimental automated review/diagnostic workflows,
+collaborators, ranking and integration layers, including the experimental
+primary HanLP/spaCy replacement. Keep the earlier offline evidence export,
+manual grammar ledger, native recovery, ERG, HanLP, spaCy, WordNet, VerbNet,
+FrameNet, PropBank, WSD and role-resource integrations. The full experimental
+history is recoverable from bfb044e8faec9dce97a49b430330d0b3a15a5e41.
+No history rewriting or secret modification.
 
-Paid run is manual workflow_dispatch only, execute=true, with
-OPENROUTER_API_KEY in Actions secrets. Use a dedicated OpenRouter key with
-a provider-side dollar spending limit; request count and output limits do
-not themselves enforce a dollar ceiling. No automatic retry or paid
-fallback. Dry-run plans measure UTF-8 input bytes, not tokenizer counts.
-The workflow runs reference and synthesis; verifier can be invoked with
---stage verify --reference PATH/results.jsonl --proposal PATH/results.jsonl
---model OTHER_MODEL --execute. Start with 20, inspect validity, independent
-quality and actual costs before scaling to 1000. No API calls at push.
-
-## Throughput improvements
-
-Optional `--compact` losslessly dictionary-encodes identical tree and MRS strings across candidates, preserving hashes, ranks, flags and all observations. The dry-run reports full versus compact prompt bytes, including a 1000-case compact plan. Optional `--reasoning off` is a provider-dependent experimental setting, not assumed equivalent in quality. Each request records elapsed time, finish reasons, errors and reported reasoning-token usage. No additional paid calls are launched by these changes; the first pilot is immutable.
+The final automated experiment (run 46722617318) yielded dual-model
+acceptance of 405 baseline and 326 replacement outputs, with 561 and 673
+unverified respectively. The disagreement is too large to treat this as
+a reliable accuracy measurement. Do not import these model grades into
+the developer's grammar ledger. Preserve existing directly reviewed
+judgments, and do not count unreviewed outputs as correct or incorrect.
