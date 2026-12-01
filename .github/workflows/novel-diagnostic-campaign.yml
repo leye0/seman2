@@ -1,0 +1,77 @@
+name: Novel-1000 diagnostic report for developer
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/novel-diagnostic-campaign.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    if: github.run_attempt == 1 && github.event.head_commit.message == 'Launch Novel-1000 diagnostic campaign for developer-led improvements'
+    runs-on: ubuntu-latest
+    timeout-minutes: 210
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9]
+    env:
+      PYTHONPATH: superparser
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46522050440'
+          github-token: ${{ github.token }}
+          name: novel1000-parallel-grammar-packets
+          path: ${{ runner.temp }}/packets
+      - run: python -m unittest scripts.test_novel_diagnostic_campaign scripts.test_novel_collaborator -v
+      - name: Bounded diagnostic shard
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          SHARD: ${{ matrix.shard }}
+        run: python -m scripts.novel_diagnostic_campaign --execute --shard "$SHARD" --packets "$RUNNER_TEMP/packets" --out "$RUNNER_TEMP/reports"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: novel-diagnostic-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/reports
+          retention-days: 30
+  merge:
+    needs: diagnose
+    if: always() && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: superparser
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46522050440'
+          github-token: ${{ github.token }}
+          name: novel1000-parallel-grammar-packets
+          path: ${{ runner.temp }}/packets
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: novel-diagnostic-shard-*
+          path: ${{ runner.temp }}/parts
+      - name: Aggregate every case and recurring error family
+        run: python -m scripts.novel_diagnostic_campaign --packets "$RUNNER_TEMP/packets" --parts "$RUNNER_TEMP/parts" --out "$RUNNER_TEMP/report"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: novel1000-developer-diagnostic-report
+          path: ${{ runner.temp }}/report
+          retention-days: 30
