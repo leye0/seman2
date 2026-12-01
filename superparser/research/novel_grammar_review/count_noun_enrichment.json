@@ -1,0 +1,67 @@
+{
+  "schema": "seman2-native-enrichment-paired-review-v1",
+  "run": 46750379207,
+  "baseline_artifact": 15542304356,
+  "enriched_artifact": 15543371217,
+  "comparison_artifact": 15544920551,
+  "reviewer": "developer direct, preliminary, not independently adjudicated",
+  "selection": "Contrasting exact native rank-one readings chosen to investigate observed changes, not representative of whole corpus; no benchmark rule generation.",
+  "cases": [
+    {
+      "case_id": "Q3-74",
+      "source_sha256": "d42bea92dd357fceeccb5cd00955902ab388c69adbfc051674815a08418d139b",
+      "baseline": {
+        "reading_sha256": "1a993361be8e7be90d47f170982e5401d2d23c2478429c485d2963c7e5e2315e",
+        "verdict": "imperfect",
+        "note": "Even is a conjunction and particular predicative adjective coordinated with matched; demonstrative that becomes a nominal entity rather than determiner."
+      },
+      "enriched": {
+        "reading_sha256": "ff0f179bb42e1d10841c89ed4a4edfb8cb16908acd776fe6ec0c6393d931fb80",
+        "verdict": "perfect",
+        "note": "I subject of past thought; as temporal clause modifies thought, they came towards us; that introduces complement, they subject of passive well matched, even degree/focus modifies PP in that particular, attached to match event; that determiner and particular noun. Tree, MRS and derivation agree."
+      }
+    },
+    {
+      "case_id": "Q3-163",
+      "source_sha256": "ae996db65508526732fb5aa6ab9dca9f27d1e87b9f844277c2637545d76e5704",
+      "baseline": {
+        "reading_sha256": null,
+        "verdict": "failure",
+        "note": "No whole native result."
+      },
+      "enriched": {
+        "reading_sha256": "33564033b21cf5b36a665c3e4576c9a5f08b5a92ac215cfd42ec6dd9ce9b5d97",
+        "verdict": "perfect",
+        "note": "Coordinated Jane and Elizabeth subject of finite past tried; controlled infinitive explain shares subject; PP to her recipient and postponed direct object the nature of an entail; of PP modifies nature; an indefinite determiner and count noun entail. Native explain ARG1 coordinated subject, ARG2 nature, ARG3 her. Derivation v_pst_olr, to_c_prop, hd-cmp_2_c, and new native noun agree."
+      }
+    },
+    {
+      "case_id": "Q3-978",
+      "source_sha256": "d8447cbd9b7c0dd8a2b1687a432031b4d1c32ee15f31f5671a80ffd41a005a9b",
+      "baseline": {
+        "reading_sha256": "a30a5e0af0e7a49a9225d6dde8959199a4a10837ce03bc38b45ca5dc2b6c14c0",
+        "verdict": "perfect",
+        "note": "Previously reviewed exact hash, independently rechecked: inverted present copula, demonstrative subject, possessive design, in settling here modifies design and here modifies settle."
+      },
+      "enriched": {
+        "reading_sha256": "6be841f38d62af744609b82bcb5f96f2a197bbe42c1a70513c7b69367d28db40",
+        "verdict": "imperfect",
+        "note": "The new noun in becomes head of a compound with design, and settling here is a separate subordinate adjunct. Actual source uses preposition in with gerund complement modifying design."
+      }
+    },
+    {
+      "case_id": "Q3-836",
+      "source_sha256": "7800841942aabeeee1660758b0ed6944a2b00bd4cd8f25740382f9c1690fe774",
+      "baseline": {
+        "reading_sha256": "154944fa0af0bda9eb86be1917e7e9f597670ca337bb5ee923c42774aa00ae01",
+        "verdict": "perfect",
+        "note": "Two finite past clauses coordinated with but, first copular sad sight predicate NP; second show with subject it, indirect object us and that-clause complement; anchorage subject of calm. Generic noun entry is grammatical."
+      },
+      "enriched": {
+        "reading_sha256": "e2063e671f1585a17785bdb0a4d94dede95a4b8bfcf84b3870e4e7f315d654c1",
+        "verdict": "perfect",
+        "note": "Same grammatical structure, lexical predicate replaces correct generic noun. No whole grammatical gain."
+      }
+    }
+  ]
+}

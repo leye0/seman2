@@ -1,0 +1,41 @@
+# Native lexical acquisition, second experiment
+
+Run 46750379207 compiled 5,916 new count-noun entries but changed coverage
+from 957 to 955 (4 recoveries, 6 losses). 898 common covered cases retain
+exactly the same tree and MRS; 49 have changed tree or MRS (the 917 exact
+reading hash changes are mostly not grammatical changes: native derivations
+also contain chart identifiers and scores). Do not deploy the first inventory.
+
+The new experiment tests two separate native source extensions, against the
+same baseline ERG 2025 source and ACE 0.9.34:
+
+1. Guarded count-noun import. Protect existing native closed-class entries;
+   where a native open-class homograph exists, require independently annotated
+   noun uses in training splits (at least 2, at least 25% of lemma uses).
+   Reject conflicting observed surface forms. Unattested genuinely missing
+   forms can still be acquired from dictionary agreement. These experimental
+   admission thresholds are corpus-wide and not runtime grammar rules.
+2. Native upstream import. ERG maintainers have added WordNet-migration
+   inventories (lex-new.tdl, lex-wn.tdl, letypes-wn-*) after the 2025 release:
+   https://github.com/delph-in/erg/commit/67f5564da217548c254b1fb8264112243907dca5
+   https://github.com/delph-in/erg/tree/13b615ab607374ed7cafe753830e23043a22b71d
+   The standard english.tdl does not load these inventories yet. Port only
+   unique single-word entries with a compatible existing native lexical type
+   (or a unique equivalent of its upstream one-parent alias) and unambiguous
+   native SEM-I signature. Preserve upstream predicate, orthography, onset
+   and lexical type provenance. No guessed verb valency; complex entries,
+   new types, existing words and competing senses are deferred. This is a
+   deliberately limited backport, not the complete experimental WordNet grammar.
+   See https://delph-in.github.io/docs/erg/ErgLeTypes/ for native lexical types.
+
+Training uses pinned independent UD GUM, EWT and LinES train splits; probes
+use independent GUM dev/test. No Novel-1000 source or judgment is used to
+acquire entries. Compare all 1000 exact sources, preserve rank-one and all
+native outputs, record provenance and report coverage and predicate diagnostics
+separately from human whole-grammar verdicts. Both extensions are experimental,
+not production defaults. No OpenRouter.
+
+Next native mechanism to investigate after evidence: ERG's own MaxEnt
+redwoods.mem ranking and native lexical filtering. Existing filtering can
+suppress generic entries when a native entry is introduced; that is one
+reason lexical growth alone need not be monotonic.
