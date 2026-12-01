@@ -1,0 +1,67 @@
+name: Learned whole-reading selection on independent Treebank
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'superparser/seman_parser/reading_ranker.py'
+      - 'superparser/scripts/novel_reading_ranker.py'
+      - 'superparser/scripts/test_reading_ranker.py'
+      - '.github/workflows/novel-reading-ranker.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  rank:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      PYTHONPATH: superparser
+      PYTHONUNBUFFERED: '1'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: propbank/propbank-frames
+          ref: ccafedadc65bbb73e8b0dfff47ade8bf4ae7db3e
+          path: external-propbank
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46522050440'
+          github-token: ${{ github.token }}
+          name: novel1000-parallel-grammar-packets
+          path: ${{ runner.temp }}/packets
+      - name: Install pinned provider runtime and independent annotations
+        run: |
+          echo "NLTK_DATA=$RUNNER_TEMP/nltk_data" >> "$GITHUB_ENV"
+          export NLTK_DATA="$RUNNER_TEMP/nltk_data"
+          python -m pip install 'torch==2.8.0' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements-srl.txt -r requirements-canonical.txt 'nltk==3.9.2' 'scikit-learn==1.7.2'
+          python -m nltk.downloader -d "$NLTK_DATA" wordnet treebank
+          python -m unittest scripts.test_reading_ranker scripts.test_lexical_bridge scripts.test_grammar_graph -v
+      - name: Install pinned ERG
+        run: |
+          mkdir -p "$RUNNER_TEMP/erg"
+          cd "$RUNNER_TEMP/erg"
+          curl -fsSL --retry 3 https://sweaglesw.org/linguistics/ace/download/ace-0.9.34-x86-64.tar.gz -o ace.tar.gz
+          tar -xzf ace.tar.gz
+          echo "ACE_BIN=$(find "$PWD" -type f -name ace -executable -print -quit)" >> "$GITHUB_ENV"
+          curl -fsSL --retry 3 https://github.com/delph-in/erg/releases/download/2025/erg-2025-x86-64-0.9.34.dat.bz2 -o erg.dat.bz2
+          bunzip2 erg.dat.bz2
+          echo "ERG_GRAMMAR=$PWD/erg.dat" >> "$GITHUB_ENV"
+      - name: Learn ranking, evaluate held-out and replay Novel without gold
+        run: python -m scripts.novel_reading_ranker --ace "$ACE_BIN" --grammar "$ERG_GRAMMAR" --propbank external-propbank --packets "$RUNNER_TEMP/packets" --out "$RUNNER_TEMP/ranking"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: novel1000-learned-reading-ranking
+          path: ${{ runner.temp }}/ranking
+          retention-days: 30
