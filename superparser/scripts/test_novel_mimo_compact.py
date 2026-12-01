@@ -29,3 +29,19 @@ class CompactPilotTests(unittest.TestCase):
         self.assertNotIn("reasoning",p)
         with self.assertRaises(ValueError):
             request_payload("unknown","reference","test",6000)
+
+    def test_large_thinking_budget(self):
+        from scripts.novel_mimo_compact import request_payload
+        p=request_payload("xiaomi/mimo-v2.6-pro","synthesize","test",32000,reasoning="on")
+        self.assertEqual(p["reasoning"],{"enabled":True})
+        self.assertEqual(p["max_tokens"],32000)
+
+    def test_audit_reuse_requires_exact_hash_and_source(self):
+        from scripts.novel_mimo_thinking_compare import reusable,proposal_hash,JUDGE
+        proposal={"analyses":[],"unresolved":[]}
+        r={"status":"ok","judge":JUDGE,"case_id":self.source["case_id"],
+           "source_sha256":self.source["source_sha256"],"proposal_sha256":proposal_hash(proposal)}
+        self.assertTrue(reusable(r,self.source,proposal))
+        self.assertFalse(reusable(r,self.source,{"analyses":[],"unresolved":["changed"]}))
+        r["status"]="error"
+        self.assertFalse(reusable(r,self.source,proposal))

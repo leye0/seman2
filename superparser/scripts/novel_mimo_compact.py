@@ -117,11 +117,11 @@ def request_payload(model,stage,body,max_tokens,*,reasoning="off"):
         payload["reasoning"]={"enabled":reasoning=="on"}
     return payload
 
-def request(model,stage,body,key,max_tokens,*,reasoning="off"):
+def request(model,stage,body,key,max_tokens,*,reasoning="off",timeout=180):
     payload=request_payload(model,stage,body,max_tokens,reasoning=reasoning)
     req=Request(ENDPOINT,data=encode(payload).encode(),headers={"Authorization":"Bearer "+key,
         "Content-Type":"application/json"},method="POST")
-    with urlopen(req,timeout=180) as resp: return json.load(resp)
+    with urlopen(req,timeout=timeout) as resp: return json.load(resp)
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -132,9 +132,10 @@ def main():
     p.add_argument("--workers",type=int,default=2)
     p.add_argument("--max-tokens",type=int,default=6000)
     p.add_argument("--reasoning",choices=("off","on","default"),default="off")
+    p.add_argument("--request-timeout",type=int,default=180)
     p.add_argument("--execute",action="store_true")
     a=p.parse_args()
-    if not 1<=a.limit<=20 or not 1<=a.workers<=4 or not 1<=a.max_tokens<=8000: p.error("Pilot limits")
+    if not 1<=a.limit<=20 or not 1<=a.workers<=4 or not 1<=a.max_tokens<=32000 or not 1<=a.request_timeout<=900: p.error("Pilot limits")
     refs=read(a.packets/"reference.jsonl")
     if len(refs)!=1000: raise ValueError("Source count")
     ev=read(a.packets/"evidence.jsonl") if a.stage=="synthesize" else {}
@@ -153,16 +154,16 @@ def main():
         tasks.append((c,body,names))
     a.out.mkdir(parents=True,exist_ok=True)
     print("PLAN",json.dumps({"stage":a.stage,"requests":len(tasks),"input_bytes":sum(len(b.encode()) for _,b,_ in tasks),
-                             "workers":a.workers,"reasoning":a.reasoning,"max_tokens":a.max_tokens}),flush=True)
+                             "workers":a.workers,"reasoning":a.reasoning,"max_tokens":a.max_tokens,"request_timeout":a.request_timeout}),flush=True)
     if not a.execute: return
     key=os.environ.get("OPENROUTER_API_KEY")
     if not key: raise RuntimeError("Missing secret")
     def run(task):
         c,body,names=task
-        row={"case_id":c["case_id"],"source_sha256":c["source_sha256"],"stage":a.stage,"requested_model":a.model}
+        row={"case_id":c["case_id"],"source_sha256":c["source_sha256"],"stage":a.stage,"requested_model":a.model,"reasoning":a.reasoning,"max_tokens":a.max_tokens}
         start=perf_counter()
         try:
-            raw=request(a.model,a.stage,body,key,a.max_tokens,reasoning=a.reasoning)
+            raw=request(a.model,a.stage,body,key,a.max_tokens,reasoning=a.reasoning,timeout=a.request_timeout)
             row["response"]=raw
             choice=raw["choices"][0]
             if choice["finish_reason"]!="stop": raise ValueError("Incomplete completion: "+str(choice["finish_reason"]))
