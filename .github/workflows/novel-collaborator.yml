@@ -1,0 +1,64 @@
+name: Novel-1000 autonomous OpenRouter collaborator
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/novel-collaborator.yml'
+  workflow_dispatch:
+    inputs:
+      execute:
+        description: 'Authorize bounded paid collaborator run'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  collaborate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PYTHONPATH: superparser
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46522050440'
+          github-token: ${{ github.token }}
+          name: novel1000-parallel-grammar-packets
+          path: ${{ runner.temp }}/packets
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46565276275'
+          github-token: ${{ github.token }}
+          name: mimo-pro-thinking-synthesis
+          path: ${{ runner.temp }}/seed
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46565276275'
+          github-token: ${{ github.token }}
+          name: mimo-pro-thinking-comparison
+          path: ${{ runner.temp }}/audit
+      - name: Verify patch isolation, stopping, budgets and autonomous iteration
+        run: python -m unittest scripts.test_novel_collaborator scripts.test_novel_mimo_compact scripts.test_novel_openrouter -v
+      - name: Plan without paid requests
+        run: python -m scripts.novel_collaborator --packets "$RUNNER_TEMP/packets" --seeds "$RUNNER_TEMP/seed/results.jsonl" --prior-audit "$RUNNER_TEMP/audit/audit.jsonl" --out "$RUNNER_TEMP/plan"
+      - name: Autonomous repair and blind independent validation
+        if: github.run_attempt == 1 && ((github.event_name == 'push' && github.event.head_commit.message == 'Launch bounded autonomous OpenRouter grammar collaborator') || (github.event_name == 'workflow_dispatch' && inputs.execute))
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python -m scripts.novel_collaborator --execute --rounds 2 --workers 2 --max-calls 20 --usd-gate 2.5 --packets "$RUNNER_TEMP/packets" --seeds "$RUNNER_TEMP/seed/results.jsonl" --prior-audit "$RUNNER_TEMP/audit/audit.jsonl" --out "$RUNNER_TEMP/collaboration"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: novel1000-autonomous-collaboration
+          path: |
+            ${{ runner.temp }}/plan
+            ${{ runner.temp }}/collaboration
+          retention-days: 30
