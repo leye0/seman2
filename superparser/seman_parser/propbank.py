@@ -83,3 +83,15 @@ class PropBank:
                 "status": "available" if entries else "unmapped",
                 "provider": dict(self.provenance),
                 "interpretation": "Publisher definitions and examples, not assigned sentence roles."}
+
+    def aliases(self):
+        """All publisher alias spellings and POS, with their original roleset IDs."""
+        found=set()
+        for roleset,entries in self._index.items():
+            for entry in entries:
+                for child in entry["roleset"]["children"]:
+                    if child["tag"]!="aliases": continue
+                    for alias in child["children"]:
+                        if alias["tag"]=="alias" and alias["text"]:
+                            found.add((alias["text"],alias["attributes"].get("pos",""),roleset))
+        return sorted(found)

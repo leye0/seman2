@@ -17,14 +17,20 @@ def main():
     p.add_argument("--syntax",action="store_true",help="Attach independent HanLP syntax and native reading agreement without reranking")
     p.add_argument('--srl',action='store_true',help='Attach independent neural semantic role labels')
     p.add_argument('--role-resources',metavar='DIRECTORY',help='Optional pinned VerbAtlas/SemLink local tables; requires --wsd')
+    p.add_argument("--lexical-bridge",action="store_true",help="Link published WordNet entries and expressions to HanLP and native MRS source anchors")
+    p.add_argument("--propbank-frames",metavar="DIRECTORY",help="Verified PropBank checkout for publisher aliases; requires --lexical-bridge")
     args=p.parse_args()
+    if args.lexical_bridge and not args.syntax: p.error("--lexical-bridge requires --syntax")
+    if args.propbank_frames and not args.lexical_bridge: p.error("--propbank-frames requires --lexical-bridge")
     if args.role_resources and not args.wsd: p.error('--role-resources requires --wsd')
     text=args.text if args.text is not None else sys.stdin.read().rstrip("\r\n")
     with Parser(args.grammar,executable=args.ace) as parser:
         result=parser.parse_paragraph(text,parse_components=not args.whole_only,resource_retry=args.resource_retry)
+    knowledge=None
     if args.knowledge or args.wsd:
         from .knowledge import Knowledge
-        result["external_knowledge"]=Knowledge().inspect(text)
+        knowledge=Knowledge()
+        result["external_knowledge"]=knowledge.inspect(text)
     if args.wsd:
         from .wsd import WSD
         result["wsd"]=WSD().inspect(text,result["external_knowledge"]["tokens"])
@@ -39,11 +45,21 @@ def main():
         if args.syntax:
             from .syntax import Syntax,syntax_agreement
             from .grammar_graph import project_grammar
+            bridge=None
+            if args.lexical_bridge:
+                from .lexical_bridge import LexicalBridge
+                from .propbank import PropBank
+                bridge=LexicalBridge(propbank=PropBank(args.propbank_frames) if args.propbank_frames else None,knowledge=knowledge)
             units=[u for u in result["units"] if u.get("whole") is not None]
             observations=Syntax(srl=provider).inspect_many([u["source_text"] for u in units])
             for unit,obs in zip(units,observations,strict=True):
                 unit["external_syntax"]=obs
-                unit["grammar_graph"]=project_grammar(obs)
+                try:
+                    unit["grammar_graph"]=project_grammar(obs)
+                except ValueError as exc:
+                    unit["grammar_graph"]={"status":"invalid_provider_structure","source_sha256":obs["source_sha256"],"error":str(exc)}
+                if bridge:
+                    unit["lexical_bridge"]=bridge.inspect(obs,unit["whole"]["results"])
                 unit["syntax_agreement"]=syntax_agreement(unit["whole"],obs)
     if args.wiktionary_word:
         from .knowledge import Wiktionary
