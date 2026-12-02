@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/legacy-erg-gold-gold.yml'
+      - '.github/workflows/legacy-erg-algebra-gold.yml'
+      - 'superparser/scripts/transfer_erg_predicate_algebra.py'
       - 'superparser/scripts/evaluate_legacy_predicate_algebra.py'
       - 'superparser/scripts/guard_erg_predicate_lexicon.py'
 permissions:
