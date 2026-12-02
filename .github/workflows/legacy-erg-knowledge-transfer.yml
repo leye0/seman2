@@ -116,7 +116,7 @@ jobs:
                           assert x[key]==y[key], (k,key)
                       old = x["status"]=="complete"
                       new = y["status"]=="complete"
-                      same = x["tree"]==y["tree"] and x["selected_graph"]==y["selected_graph"]
+                      same = x.get("tree")==y.get("tree") and x.get("selected_graph")==y.get("selected_graph")
                       counts["same" if old and new and same else "changed" if old and new else "recovered" if new else "lost" if old else "neither"] += 1
                       if not same or old!=new:
                           f.write(json.dumps({"id":k,"source":x["source_text"],"source_sha256":sha256(x["source_text"].encode()).hexdigest(),"baseline":x,"transferred":y},ensure_ascii=False)+"\n")
