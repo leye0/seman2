@@ -1,0 +1,174 @@
+name: Native ERG generic lexical filtering ablation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/erg-native-filter-ablation.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [baseline, upstream]
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      PYTHONPATH: superparser
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Retained tests and lexical inventory tests
+        run: |
+          python -m pip install 'pydelphin==1.11.0'
+          python -m unittest discover -s superparser/tests
+          python -m unittest scripts.test_erg_count_noun_enrichment scripts.test_erg_native_acquisition
+      - name: Fetch identical pinned source grammar and independent dictionaries
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/resources" "$RUNNER_TEMP/out" "$RUNNER_TEMP/ace"
+          git clone --depth 1 --branch 2025 https://github.com/delph-in/erg.git "$RUNNER_TEMP/erg"
+          test "$(git -C "$RUNNER_TEMP/erg" rev-parse HEAD)" = f017ef8e9237bf7261bd12f605c4fab3d363cc9b
+          curl -fL --retry 3 https://sweaglesw.org/linguistics/ace/download/ace-0.9.34-x86-64.tar.gz -o "$RUNNER_TEMP/ace/ace.tar.gz"
+          tar -xzf "$RUNNER_TEMP/ace/ace.tar.gz" -C "$RUNNER_TEMP/ace"
+          ACE_BIN="$(find "$RUNNER_TEMP/ace" -type f -name ace -executable -print -quit)"
+          test -n "$ACE_BIN"
+          echo "ACE_BIN=$ACE_BIN" >> "$GITHUB_ENV"
+          "$ACE_BIN" -V
+          cd "$RUNNER_TEMP/resources"
+          curl -fL --retry 3 https://raw.githubusercontent.com/nltk/nltk_data/550b6625bcef1f2abff2ff770a5a0d272c9c6b2a/packages/corpora/wordnet.zip -o wordnet.zip
+          curl -fL --retry 3 https://raw.githubusercontent.com/djstrong/nouns-with-plurals/105eb04e9e0c7ee95eca0ed86efa2637698814bc/noun.csv -o noun.csv
+          curl -fL --retry 3 https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/cmudict.dict -o cmudict.dict
+          for split in dev test; do
+            curl -fL --retry 3 "https://raw.githubusercontent.com/UniversalDependencies/UD_English-GUM/8e168382a25686ca6253deb7c4ef839494ddb154/en_gum-ud-$split.conllu" -o "en_gum-ud-$split.conllu"
+          done
+          mkdir -p train "$RUNNER_TEMP/upstream"
+          curl -fL --retry 3 https://raw.githubusercontent.com/UniversalDependencies/UD_English-GUM/8e168382a25686ca6253deb7c4ef839494ddb154/en_gum-ud-train.conllu -o train/en_gum-ud-train.conllu
+          curl -fL --retry 3 https://raw.githubusercontent.com/UniversalDependencies/UD_English-EWT/491be069d36e378f67c29f183699eea88308ea42/en_ewt-ud-train.conllu -o train/en_ewt-ud-train.conllu
+          curl -fL --retry 3 https://raw.githubusercontent.com/UniversalDependencies/UD_English-LinES/a4d79cb15c8a9a592ebf90cfa3359a77c9c78909/en_lines-ud-train.conllu -o train/en_lines-ud-train.conllu
+          for f in lex-new.tdl letypes-wn-noun.tdl letypes-wn-verb.tdl letypes-wn-adj.tdl; do
+            curl -fL --retry 3 "https://raw.githubusercontent.com/delph-in/erg/13b615ab607374ed7cafe753830e23043a22b71d/$f" -o "$RUNNER_TEMP/upstream/$f"
+          done
+          sha256sum *.zip *.csv *.dict *.conllu train/*.conllu "$RUNNER_TEMP/upstream/"*.tdl | tee "$RUNNER_TEMP/out/input-sha256.txt"
+      - name: Generate both independent inventories; apply selected native extension
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          set -euo pipefail
+          python -m scripts.erg_native_acquisition prepare --grammar "$RUNNER_TEMP/erg" --data "$RUNNER_TEMP/resources" --source "$RUNNER_TEMP/upstream" --out "$RUNNER_TEMP/out" --variant "$VARIANT"
+
+      - name: Disable only the upstream generic non-NE suppression rule
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          p = Path(os.environ["RUNNER_TEMP"]) / "erg/lfr.tdl"
+          text = p.read_text()
+          rule = "generic_non_ne+native_lfr := lexical_filtering_rule &\n[ +CONTEXT < [ SYNSEM.PHON.ONSET con_or_voc ] >,\n  +INPUT < [ SYNSEM.PHON.ONSET unk_onset, ORTH.CLASS non_ne ] >,\n  +OUTPUT < >,\n  +POSITION \"I1@C1\" ]."
+          assert text.count(rule) == 1, "Native lexical filtering source drift"
+          # Comment the existing upstream rule; no new grammatical rule.
+          disabled = "\n".join(";; " + line for line in rule.splitlines())
+          result = text.replace(rule, disabled)
+          assert result.replace(disabled, rule) == text
+          p.write_text(result)
+          PY
+          git -C "$RUNNER_TEMP/erg" diff > "$RUNNER_TEMP/out/native-source.patch"
+          sha256sum "$RUNNER_TEMP/erg/lfr.tdl" "$RUNNER_TEMP/erg/redwoods.mem" > "$RUNNER_TEMP/out/filter-model-sha256.txt"
+      - name: Compile native ACE grammar
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/erg"
+          "$ACE_BIN" -g ace/config.tdl -G "$RUNNER_TEMP/grammar.dat" 2>&1 | tee "$RUNNER_TEMP/out/compile.log"
+          sha256sum "$ACE_BIN" "$RUNNER_TEMP/grammar.dat" > "$RUNNER_TEMP/out/native-sha256.txt"
+      - name: Independent UD heldout lexical occurrences
+        run: |
+          for inv in guarded upstream; do
+            python -m scripts.erg_native_acquisition probe --ace "$ACE_BIN" --grammar "$RUNNER_TEMP/grammar.dat" --data "$RUNNER_TEMP/resources" --inventory "$RUNNER_TEMP/out/$inv" --out "$RUNNER_TEMP/out/$inv"
+          done
+      - name: Full exact Novel-1000
+        run: |
+          python -m scripts.benchmark_native_erg --ace "$ACE_BIN" --grammar "$RUNNER_TEMP/grammar.dat" --out-dir "$RUNNER_TEMP/out/native"
+      - name: Publish unmodified native responses and lexical provenance
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-filter-off-${{ matrix.variant }}
+          path: ${{ runner.temp }}/out/
+          retention-days: 30
+  compare:
+    needs: native
+    strategy:
+      matrix:
+        variant: [baseline, upstream]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-acquisition-${{ matrix.variant }}
+          run-id: 46774024197
+          github-token: ${{ github.token }}
+          path: baseline
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-filter-off-${{ matrix.variant }}
+          path: variant
+      - name: Compare exact source and native first reading
+        run: |
+          cmp baseline/input-sha256.txt variant/input-sha256.txt
+          for inv in guarded upstream; do
+            cmp "baseline/$inv/inventory.json" "variant/$inv/inventory.json"
+          done
+          PYTHONPATH=superparser python -m scripts.erg_native_acquisition compare --base baseline --other variant --out comparison
+          cp baseline/guarded/probe-summary.json comparison/baseline-guarded-probe.json
+          cp baseline/upstream/probe-summary.json comparison/baseline-upstream-probe.json
+          cp variant/guarded/probe-summary.json comparison/variant-guarded-probe.json
+          cp variant/upstream/probe-summary.json comparison/variant-upstream-probe.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-filter-ablation-comparison-${{ matrix.variant }}
+          path: comparison/
+          retention-days: 30
+
+  interaction:
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-filter-off-baseline
+          path: baseline
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-filter-off-upstream
+          path: variant
+      - name: Isolate lexical enrichment effect with suppression disabled
+        run: |
+          cmp baseline/input-sha256.txt variant/input-sha256.txt
+          cmp baseline/upstream/inventory.json variant/upstream/inventory.json
+          PYTHONPATH=superparser python -m scripts.erg_native_acquisition compare --base baseline --other variant --out comparison
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-filter-ablation-interaction
+          path: comparison/
+          retention-days: 30
