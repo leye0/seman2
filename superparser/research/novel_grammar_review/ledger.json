@@ -4,7 +4,7 @@
   "baseline_run": 46342891990,
   "baseline_artifact": 15343551188,
   "reviewer": "single model reviewer, preliminary",
-  "method": "Fixed hash order grammar-review-v1; first 40 source units, including one no-result automatically counted. Source and native rank-one tree/MRS inspection, derivation checks for positive judgments. Not blind or independently adjudicated. Whole alternative judgments are separately bound to exact reading hashes. Post-cleanup developer review: six additional covered source units from the same fixed hash order, inspected against exact first tree, MRS and derivation in run 46734452789 / artifact 15535532051. The intervening two no-result cases Q3-487 and Q3-482 remain automatic failures; no fabricated rank-one hashes.",
+  "method": "Fixed hash order grammar-review-v1; first 40 source units, including one no-result automatically counted. Source and native rank-one tree/MRS inspection, derivation checks for positive judgments. Not blind or independently adjudicated. Whole alternative judgments are separately bound to exact reading hashes. Post-cleanup developer review: six additional covered source units from the same fixed hash order, inspected against exact first tree, MRS and derivation in run 46734452789 / artifact 15535532051. The intervening two no-result cases Q3-487 and Q3-482 remain automatic failures; no fabricated rank-one hashes. Diagnostic short stratum: 18 not previously reviewed covered cases with at most nine whitespace-delimited words, sorted by SHA256 of diagnostic-short-v1:CASE_ID; intentionally not representative. Direct tree/MRS/derivation inspection of artifact 15554304239; hashes also matched frozen artifact 15343551188. Two individually verified rank-two alternatives. Context-dependent cases remain unverified.",
   "reviews": [
     {
       "case_id": "Q3-726",
@@ -563,6 +563,158 @@
       "category": "clause_structure",
       "review_run": 46734452789,
       "review_artifact": 15535532051
+    },
+    {
+      "case_id": "Q3-835",
+      "source_sha256": "492e5efb963f63fcb6d6d75f47425d37469aa63c6bf2d5c01eb42f3887f26f51",
+      "reading_sha256": "9ea4f313a135f8d15e8689a30f9437c84558b9657f99227fd065a7e795837844",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Like is the finite present verb and swarmed a reduced passive relative; source is finite past swarmed with two PP adjuncts. Rank 2 has the correct whole analysis.",
+      "category": "clause_structure"
+    },
+    {
+      "case_id": "Q3-57",
+      "source_sha256": "daaca15c309a8606bd9fc3c2278b49ffcc36e0699e8424087beb2780ae746193",
+      "reading_sha256": "252f3132a90ec1c873de7418c44305003173b40ccce7643e751c938afcb3d79a",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Quote is opaque foreign-word sequence instead of elliptical question; creeping and closer have unlinked subjects rather than Dora. Rank 3 exposes words but whole correctness not established.",
+      "category": "opaque_quotation"
+    },
+    {
+      "case_id": "Q3-382",
+      "source_sha256": "ef3e3153a865635a2d3d93b207cd6e10029ed40d8c9387c195c21eadb5aaa2f0",
+      "reading_sha256": "9ea749ba4d86c45e101cdc36e8a5e62c91a1513cc0f6b667a54fcb3056d6be9f",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Seaward is directional expression and ho an interjection; native makes them proper name and generic noun in apposition. Other trees do not show ho as interjection; not proof of grammar incapacity.",
+      "category": "lexical_category"
+    },
+    {
+      "case_id": "Q3-378",
+      "source_sha256": "339f06b20812ecc99e503f0040470b4f18d4a79b40c42067d57c9477eb60d140",
+      "reading_sha256": "a08509dcdd9b2b9e18480cf25d371f4b85b2995f9dce799b2255118f4678ebba",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Doctor subject, that determiner, present perfect do with me object; he speaker of past murmur with ARG2 qeq quoted do event. Idiomatic meaning of done me is separate from grammar."
+    },
+    {
+      "case_id": "Q3-406",
+      "source_sha256": "5f4b90286694be95bbcadf64fb2bb000c86bf2996db17856589beb152d874681",
+      "reading_sha256": "e21384854e65e1165d9ad330cdd0627ef52069e75f89b0897144ceeb7d645f44",
+      "rank": 1,
+      "verdict": "unverified",
+      "note": "Correct doctor speaker and past say; No is response fragment with _no_a_1 and unknown event; discourse context needed to adjudicate the elliptical content."
+    },
+    {
+      "case_id": "Q3-676",
+      "source_sha256": "9323397043ab02a16f256bb6973508646f336ec5ca9fc59776867b2d8a1090ec",
+      "reading_sha256": "59614ffb241f7f190abd212136c5f83380b94e525a4e4029891b8e44244e8269",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Past copular state gone with she subject and directly modifying state. Native MRS and AP tree agree; temporal sense is separate."
+    },
+    {
+      "case_id": "Q3-555",
+      "source_sha256": "d7ca3e30cba15625e4ce9fce4e31bbbfed09ed6bd23cfde239366856c0a78c7c",
+      "reading_sha256": "3445581bc721ee4bf488dd09bc81587c69aef9968fae44af096d8d30c3c22b99",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Cross is predicative adjective in elliptical question, my love vocative; native Cross proper name plus apposition. Rank 3 gets adjective but represents two independent conjoined fragments, not vocative.",
+      "category": "vocative"
+    },
+    {
+      "case_id": "Q3-826",
+      "source_sha256": "57b7c47d99e37ef4d05c40bf216ea6250725c791d6ad2eaa629d5c1e06ecdac1",
+      "reading_sha256": "e8622faa264a1f10b64c1672b191641fcb5c32c8f52814ffc077da52fd5e5ee4",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Then scopes over past pull; he subject and me direct object, aside directional modifier of pull. Tree and MRS agree."
+    },
+    {
+      "case_id": "Q3-731",
+      "source_sha256": "002e29b67b3e0fe165ed8077c66e8667a73bf96136b700be89d399360ea2e7a1",
+      "reading_sha256": "69a7ee9c765d238e336b60e87efd5a5e474e60eee44cdfce628d4a7f61e30853",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "The bottom subject of past copula with predicative NP clean sand; adjective modifies mass sand, native unexpressed clean complement harmless."
+    },
+    {
+      "case_id": "Q3-274",
+      "source_sha256": "c6981e5f262c8421a63f043da597ba0d960f0da047b5b3578cd78e35d243f18e",
+      "reading_sha256": "7dd1a4ca7fbc801fe665c7509a76115ddda4c87f67fba84ddb57416b2c711644",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "I subject of past see, a change direct object, in her modifies change, also scopes over clause. Focus ambiguity not a demonstrable grammatical error."
+    },
+    {
+      "case_id": "Q3-707",
+      "source_sha256": "1bed18823c634e7af72b6a8f5fdfe8dd0b453993a9a8cc4b7f82de38cffe03c9",
+      "reading_sha256": "9e86c3082d4d7585e7f106afb5eb66b29cf865369e297daeec88d6c07c682c3c",
+      "rank": 1,
+      "verdict": "unverified",
+      "note": "Modal ellipsis with you subject, negation and if-clause past saw him represented; antecedent/context not adjudicated."
+    },
+    {
+      "case_id": "Q3-957",
+      "source_sha256": "341f3605d8268a16a917d4ac1c02cac7cc147bc05baf3d203028444efcf506e3",
+      "reading_sha256": "17c066f59f2c9ccd0c383ded5e442b7f6855e55a31fdfd8100f015ac64679eb2",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Quote is nominalized subject of returned, mother object; actual mother is speaker of quoted exclamation. Peggotty addressee correctly represented but insufficient.",
+      "category": "reported_speech"
+    },
+    {
+      "case_id": "Q3-561",
+      "source_sha256": "7598ffba8f64e44f1806414457f858888b041df69e2c83d4bf06a075255e3c9c",
+      "reading_sha256": "1629dc1315fec61882e22794a431ed2a96756268e9910d38d36542aa1d5d30d2",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "I believe you and reporting speaker/content correct; my pet vocative wrongly apposition to direct object you rather than addressee relation.",
+      "category": "vocative"
+    },
+    {
+      "case_id": "Q3-854",
+      "source_sha256": "bebcefe733930d09438e0ff892d9aafa8183c70eceaf1b5194729640844a4617",
+      "reading_sha256": "97d00c191bed4610340b2e431a18ce7899fcd9abbfef9a469ce8b017854cff2f",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Auxiliary inversion present live and location here correct but root hd_yesno-period_c gives SF prop rather than ques. Rank 2 is correct interrogative.",
+      "category": "clause_structure"
+    },
+    {
+      "case_id": "Q3-662",
+      "source_sha256": "dcd89968f3366ac3d8f388d12c37abcc1eeaa1d0183cdaade002f166ec0c0eef",
+      "reading_sha256": "f05a4bde659badabce67f56fcfe8ccf46d9c7764c066a3de70e0ee071f3662f7",
+      "rank": 1,
+      "verdict": "imperfect",
+      "note": "Master Copperfield is vocative title/name, not imperative master with Copperfield object. A sweet lady is quoted NP fragment not adjunct to imperative.",
+      "category": "vocative"
+    },
+    {
+      "case_id": "Q3-26",
+      "source_sha256": "3412d345321ed4f9e400593652da65ec7957f1f1e40c64fb8da81d1feae99e94",
+      "reading_sha256": "5221024a0244baf78fe7301566f204f79181e256f8a2b145c39bcd1819415151",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "Would modal inverted with he subject of come; never scopes over come; SF ques, tree and native auxiliary inversion derivation agree."
+    },
+    {
+      "case_id": "Q3-606",
+      "source_sha256": "d87b41252483439e8a0eb831219d4cfe39964c0cf0d734582c1fa487aec6b484",
+      "reading_sha256": "40b966ceeaf63e88843b4c9963c8e2f6eccf379c19619035609a4f2277ababb8",
+      "rank": 1,
+      "verdict": "perfect",
+      "note": "My letter possessive subject, past copula, coordinated calm and affectionate predicates sharing subject x3; all relations present."
+    },
+    {
+      "case_id": "Q3-398",
+      "source_sha256": "182cc9c138391b174fd297eb1e028734c27cb6f362f3c14775434aeb39b576c8",
+      "reading_sha256": "cd057a2e382707b5a8ab38dc7c6fce49074e655a01db8d28acc053455715ed2d",
+      "rank": 1,
+      "verdict": "unverified",
+      "note": "Now temporal modifier, you subject, me recipient and why elliptical question complement correctly represented; imperative vs emphatic declarative requires narrative context."
     }
   ],
   "alternative_reviews": [
@@ -653,6 +805,22 @@
       "reading_sha256": "8d8d309414355d49ecf50538bc4de2321fb9f211cb621952a0ab879bf470ec95",
       "verdict": "imperfect",
       "note": "Answer content anchored as a proper-q/fw_seq nominal rather than interjection; speech link improved but grammatical category still wrong."
+    },
+    {
+      "case_id": "Q3-835",
+      "rank": 2,
+      "source_sha256": "492e5efb963f63fcb6d6d75f47425d37469aa63c6bf2d5c01eb42f3887f26f51",
+      "reading_sha256": "2d9ecbbaf2efeb22926774a5e689ca99a1a9f4d6ae89a3ede9daeb9035e98f76",
+      "verdict": "perfect",
+      "note": "Boarders plural subject of finite past swarm; over PP and like PP both attach to swarm event, fence and monkeys respective nominal complements. Full correct tree/MRS."
+    },
+    {
+      "case_id": "Q3-854",
+      "rank": 2,
+      "source_sha256": "bebcefe733930d09438e0ff892d9aafa8183c70eceaf1b5194729640844a4617",
+      "reading_sha256": "3772cb8b77f2775ce32891010061a35326afbe447c0c2642890a19823e421a61",
+      "verdict": "perfect",
+      "note": "Does auxiliary inversion, Mr. Traddles singular named subject of present live, here locative attached to live, SF ques and hd_yesno_c native construction. Honorific compound representation accepted."
     }
   ]
 }
