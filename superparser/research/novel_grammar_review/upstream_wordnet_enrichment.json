@@ -104,6 +104,20 @@
         "verdict": "imperfect",
         "note": "Torn changes from passive verb to adjective but same erroneous split of embedded interrogative and conditional construction."
       }
+    },
+    {
+      "case_id": "Q3-772",
+      "source_sha256": "e715417378aa815fecd72a6282cadd7f0c5a0db287d0ed7b697a6fae47bd8e1f",
+      "baseline": {
+        "reading_sha256": null,
+        "verdict": "failure",
+        "note": "No whole native result."
+      },
+      "enriched": {
+        "reading_sha256": "07770780b9247b9ccb1033f28d5625d58ac67376c1a0ca91c707096b485743a8",
+        "verdict": "imperfect",
+        "note": "Returned Uriah incorrectly part of addressee noun compound (return as participle), shelf--opening quote--I merged into generic noun, and I suppose interpreted as second-person imperative. Recovered coverage is not correctness."
+      }
     }
   ]
 }
