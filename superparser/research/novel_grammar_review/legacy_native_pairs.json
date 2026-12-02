@@ -1,0 +1,248 @@
+{
+  "schema": "seman2-legacy-native-paired-plausibility-v1",
+  "legacy_run": 44411552227,
+  "legacy_artifact": 14477069450,
+  "erg_run": 46777173040,
+  "erg_artifact": 15554304239,
+  "method": "Developer direct comparison of exact selected historical tree/graph and current ERG first tree/MRS, targeted complementary cases. Plausible means no demonstrated grammatical defect in reviewed structure, not semantic certification or independently adjudicated accuracy. No case-specific rules.",
+  "cases": [
+    {
+      "case_id": "Q3-854",
+      "source_sha256": "bebcefe733930d09438e0ff892d9aafa8183c70eceaf1b5194729640844a4617",
+      "legacy": {
+        "reading_sha256": "ebec5fa9ba92e2cde7a279046be33b42516838dc50e0715728c937ab6c8a1eaf",
+        "verdict": "plausible",
+        "note": "Explicit direct speech, clause_yn, auxiliary inversion, titled singular subject and locative adverb. Graph only exposes subject of live; locative and question force need export."
+      },
+      "erg": {
+        "reading_sha256": "97d00c191bed4610340b2e431a18ce7899fcd9abbfef9a469ce8b017854cff2f",
+        "verdict": "defect",
+        "note": "Rank one has SF prop rather than ques despite question mark; rank two has correct interrogative."
+      }
+    },
+    {
+      "case_id": "Q3-859",
+      "source_sha256": "c70c9f47f96b9d605d34f7df439f61d5ea7c4d6921702704635cc91a326d3ac2",
+      "legacy": {
+        "reading_sha256": "2cf80c6757df4bbad1ba301b292683871f382105180f5a6b4e7348b4257c6324",
+        "verdict": "plausible",
+        "note": "Past copula, degree adjective and PP with nominal gingerbread, correctly attached to adjective. Graph omits degree and PP relations; not semantic certification."
+      },
+      "erg": {
+        "reading_sha256": "cbc7656fed5d04e7e4a6604e01e470bbd3cf047ad812977cbb3efc6b6e8e89a3",
+        "verdict": "defect",
+        "note": "Gingerbread is generic verb in a purpose infinitive instead of noun in adjective's prepositional complement."
+      }
+    },
+    {
+      "case_id": "Q3-378",
+      "source_sha256": "339f06b20812ecc99e503f0040470b4f18d4a79b40c42067d57c9477eb60d140",
+      "legacy": {
+        "reading_sha256": "9e9fe3f78f1d6db66fbf499508edbcbd03f58e91e67cba7fc0a14e093e1cfe96",
+        "verdict": "plausible",
+        "note": "Direct speech includes perfect auxiliary, doctor subject and me object; postposed he murmured reports done event; graph exposes aspect and content."
+      },
+      "erg": {
+        "reading_sha256": "a08509dcdd9b2b9e18480cf25d371f4b85b2995f9dce799b2255118f4678ebba",
+        "verdict": "plausible",
+        "note": "Past murmur with speaker he and quoted present perfect do; doctor subject and me object. Idiomatic meaning separate."
+      }
+    },
+    {
+      "case_id": "Q3-604",
+      "source_sha256": "7cd558c04513a1e7e7249ea6ef022947f6165690a68114ee0dfa1ed6b929ee13",
+      "legacy": {
+        "reading_sha256": "5ba92653c39000e2a604f25bcabbaf589264a0ad813bc8dcd31378c14f274483",
+        "verdict": "plausible",
+        "note": "Demonstrative subject NP, past transitive troubled, object me. Graph explicitly distinguishes stimulus and experiencer."
+      },
+      "erg": {
+        "reading_sha256": "a461cf9310b55ba29beb4a980255466ea048ab7d23621a6551952ba63155dd8b",
+        "verdict": "plausible",
+        "note": "Same grammatical structure, past trouble ARG1 speech and ARG2 me; MRS does not itself label stimulus/experiencer."
+      }
+    },
+    {
+      "case_id": "Q3-606",
+      "source_sha256": "d87b41252483439e8a0eb831219d4cfe39964c0cf0d734582c1fa487aec6b484",
+      "legacy": {
+        "reading_sha256": "dab7f0d7892f548a19c5cd2239f6a9520011c9c0721c36d04ab6c7a35ebc811f",
+        "verdict": "plausible",
+        "note": "Possessive subject NP and coordinated adjectives under past copula. Graph explicitly records predicand and both attributes."
+      },
+      "erg": {
+        "reading_sha256": "40b966ceeaf63e88843b4c9963c8e2f6eccf379c19619035609a4f2277ababb8",
+        "verdict": "plausible",
+        "note": "Possessive subject, past predication and adjective coordination with shared letter argument."
+      }
+    },
+    {
+      "case_id": "Q3-901",
+      "source_sha256": "5756c9bae14f36cebb882bf2898e91e0bb72eb884b8f7b3a181117dc00b72450",
+      "legacy": {
+        "reading_sha256": "00fc20fbd6624f6dc0ca840561cea6fa50419a5144fc18f1e6c4474d1cfde5b7",
+        "verdict": "plausible",
+        "note": "Definite subject NP and finite intransitive stared; subject linked in graph."
+      },
+      "erg": {
+        "reading_sha256": "d0d13034253ff7a783df3ba7f498d031124d64b9690b5a892fbe3e36bc67fcea",
+        "verdict": "plausible",
+        "note": "Definite singular professor subject of past stare."
+      }
+    },
+    {
+      "case_id": "Q3-290",
+      "source_sha256": "0dcca3ac09527948b3fc7c9c891335c0ebf06dcb51a2842755cc6b2096c55f7f",
+      "legacy": {
+        "reading_sha256": "f2b20213d8170f2c752af66eaad62e539d1b126bd214b53c64cb4715a6701270",
+        "verdict": "plausible",
+        "note": "Both preposed PPs are independently attached at clause level; sleep is subject of came. Graph mislabels adjuncts as topics, so not semantic completeness."
+      },
+      "erg": {
+        "reading_sha256": "c03c8aa21328eb980abbf5a3471260ec4934c5fa232f093f09ac9c73f3ad5558",
+        "verdict": "defect",
+        "note": "After the morning's dawn attaches to degrees nominal instead of came event. Rank 10 corrects attachment."
+      }
+    },
+    {
+      "case_id": "Q3-835",
+      "source_sha256": "492e5efb963f63fcb6d6d75f47425d37469aa63c6bf2d5c01eb42f3887f26f51",
+      "legacy": {
+        "reading_sha256": "2eeb4fb7e952257caed05725299f1412ef8d9bdca3dfb2a88c50d4e9768c6475",
+        "verdict": "defect",
+        "note": "Swarmed is correctly finite, but like monkeys attaches to fence rather than swarmed."
+      },
+      "erg": {
+        "reading_sha256": "9ea4f313a135f8d15e8689a30f9437c84558b9657f99227fd065a7e795837844",
+        "verdict": "defect",
+        "note": "Like becomes finite main verb; swarmed becomes reduced relative. Rank two is plausible with both PPs on swarm."
+      }
+    },
+    {
+      "case_id": "Q3-987",
+      "source_sha256": "ec625b2eae63e0dd71e5504bb242164928b5dbdedc9afc4ddc13a8f26c3879ae",
+      "legacy": {
+        "reading_sha256": "c3597c9b4291b7a193199b0b782c29edab1eeac85830d8e71ea742ae42f9a690",
+        "verdict": "defect",
+        "note": "Exposes I think and Darcy improves but Yes is plural noun, response missegmented and upon acquaintance attaches to think."
+      },
+      "erg": {
+        "reading_sha256": "c73855d0e788bdd0742f60a9735c9805764cfa3cc9a8d45a93abb1305ee26af8",
+        "verdict": "failure",
+        "note": "Whole quote opaque foreign-word sequence; no internal clause analysis."
+      }
+    },
+    {
+      "case_id": "Q3-561",
+      "source_sha256": "7598ffba8f64e44f1806414457f858888b041df69e2c83d4bf06a075255e3c9c",
+      "legacy": {
+        "reading_sha256": "e4dd359cea692eadbb924011979cf2a546e6f164eb504b91facfb7e475d117ca",
+        "verdict": "plausible",
+        "note": "Believe has object you and separate possessive vocative my pet; inverted reporter title plus surname; graph explicitly exposes content and addressee. Specialized rule requires independent generalization test."
+      },
+      "erg": {
+        "reading_sha256": "1629dc1315fec61882e22794a431ed2a96756268e9910d38d36542aa1d5d30d2",
+        "verdict": "defect",
+        "note": "My pet interpreted as apposition to object you, not vocative."
+      }
+    },
+    {
+      "case_id": "Q3-957",
+      "source_sha256": "341f3605d8268a16a917d4ac1c02cac7cc147bc05baf3d203028444efcf506e3",
+      "legacy": {
+        "reading_sha256": "39ce8e7914f20ce4ed7ab71a6e2f2d20c4232e50791abc6dd9025f13cf41e298",
+        "verdict": "defect",
+        "note": "Correct reporting speaker and quotation link, but absurd analyzed as noun and are as intransitive; Peggotty not linked as vocative."
+      },
+      "erg": {
+        "reading_sha256": "17c066f59f2c9ccd0c383ded5e442b7f6855e55a31fdfd8100f015ac64679eb2",
+        "verdict": "defect",
+        "note": "Absurd predication and addressee correct, but quote is nominalized subject of return and mother its object."
+      }
+    },
+    {
+      "case_id": "Q3-671",
+      "source_sha256": "7e4bbe36de77a6e281ef555afe1b6fb422b2a100dfb75f7e6dded4c9122f49ff",
+      "legacy": {
+        "reading_sha256": "96b16a4c33678fa9540ec4f0485721f9e2c1c6ff25418f7903a3e5082fff37b3",
+        "verdict": "unverified",
+        "note": "Specialized construction exposes modal negation, proximity, regret relative, perfect/passive morphology and condition. Opening fragment Thoughtfully and for require source context; rule generality not established."
+      },
+      "erg": {
+        "reading_sha256": null,
+        "verdict": "failure",
+        "note": "No native whole analysis."
+      }
+    },
+    {
+      "case_id": "Q3-978",
+      "source_sha256": "d8447cbd9b7c0dd8a2b1687a432031b4d1c32ee15f31f5671a80ffd41a005a9b",
+      "legacy": {
+        "reading_sha256": "c6d107442b005de94e0bf31a5220b954347e946faa07e6f4f12d53e844a60ac9",
+        "verdict": "plausible",
+        "note": "Copular polar question, demonstrative subject, possessive design, PP modifying design, gerund plus locative. Graph incomplete on predication and question."
+      },
+      "erg": {
+        "reading_sha256": "a30a5e0af0e7a49a9225d6dde8959199a4a10837ce03bc38b45ca5dc2b6c14c0",
+        "verdict": "plausible",
+        "note": "Same grammatical structure; MRS explicitly encodes interrogative, possessive and gerund nominalization."
+      }
+    },
+    {
+      "case_id": "Q3-86",
+      "source_sha256": "5665004580abd02509565e42f1a7cfe7c93b03a6471705f1b0d12c98a8dd91f3",
+      "legacy": {
+        "reading_sha256": "bb81c4c2f72de737f4c0f07dcacffd74adac93084a54b09d1cd0b36f79c6abf4",
+        "verdict": "defect",
+        "note": "Shared-subject coordination and nested clauses correctly recognized, but wistfully grouped inside PP at the clock, rather than manner of glanced. Graph omits subject of hinted and confuses degree with attribute."
+      },
+      "erg": {
+        "reading_sha256": "d843d8b2c9c2eeabe37f21272cff499469804c131aac814bd90ada88421391a4",
+        "verdict": "plausible",
+        "note": "Wistfully modifies glance; glance and hint share Dora subject; embedded think and fast correctly scoped with too degree."
+      }
+    },
+    {
+      "case_id": "Q3-676",
+      "source_sha256": "9323397043ab02a16f256bb6973508646f336ec5ca9fc59776867b2d8a1090ec",
+      "legacy": {
+        "reading_sha256": "45489eff17bdfdb45d6fbeb9dcdcfa722f7e09ab30d88b012042eddbc0035f0b",
+        "verdict": "plausible",
+        "note": "Subject she, past copula, gone adjective and temporal directly. Graph labels predicand and temporal role."
+      },
+      "erg": {
+        "reading_sha256": "59614ffb241f7f190abd212136c5f83380b94e525a4e4029891b8e44244e8269",
+        "verdict": "plausible",
+        "note": "Same grammatical structure and directly modifies gone event."
+      }
+    },
+    {
+      "case_id": "Q3-731",
+      "source_sha256": "002e29b67b3e0fe165ed8077c66e8667a73bf96136b700be89d399360ea2e7a1",
+      "legacy": {
+        "reading_sha256": "1856620f6215048f55346f22ba37d5bc165821e12443c31e2e48a32f93296403",
+        "verdict": "plausible",
+        "note": "The bottom subject of past copula, clean modifies mass noun sand; predicand, attribute and modifier all present."
+      },
+      "erg": {
+        "reading_sha256": "69a7ee9c765d238e336b60e87efd5a5e474e60eee44cdfce628d4a7f61e30853",
+        "verdict": "plausible",
+        "note": "Same copular nominal predication and adjective attachment."
+      }
+    },
+    {
+      "case_id": "Q3-555",
+      "source_sha256": "d7ca3e30cba15625e4ce9fce4e31bbbfed09ed6bd23cfde239366856c0a78c7c",
+      "legacy": {
+        "reading_sha256": "f4943ef027216586f59c6e88db7acd065f434218e787b06ffa6d546af661f8ed",
+        "verdict": "plausible",
+        "note": "Elliptical adjectival question with possessive vocative; no invented finite predicate. Specialized rule needs independent controls."
+      },
+      "erg": {
+        "reading_sha256": "3445581bc721ee4bf488dd09bc81587c69aef9968fae44af096d8d30c3c22b99",
+        "verdict": "defect",
+        "note": "Cross analyzed as proper name in apposition; no adjectival question or vocative."
+      }
+    }
+  ]
+}
