@@ -7,6 +7,7 @@ on:
       - '.github/workflows/legacy-erg-specialized-nominal.yml'
       - 'superparser/scripts/specialize_erg_predicate_recognition.py'
       - 'superparser/scripts/transfer_erg_nominal_algebra.py'
+      - 'superparser/scripts/evaluate_legacy_predicate_algebra.py'
 permissions:
   contents: read
 jobs:
@@ -14,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [baseline, unspecialized, form-only, indexed, nominal, combined]
+        variant: [baseline, unspecialized, form-only, indexed, semantic-only, nominal, combined]
     runs-on: ubuntu-latest
     timeout-minutes: 50
     env:
@@ -65,7 +66,9 @@ jobs:
           elif [ "$variant" = indexed ] || [ "$variant" = combined ]; then
             python "$S/specialize_erg_predicate_recognition.py" --root superparser --out "$O/index"
           fi
-          if [ "$variant" = nominal ] || [ "$variant" = combined ]; then
+          if [ "$variant" = semantic-only ]; then
+            python "$S/transfer_erg_nominal_algebra.py" --root superparser --resources "$R" --out "$O/nominal" --semantic-only
+          elif [ "$variant" = nominal ] || [ "$variant" = combined ]; then
             python "$S/transfer_erg_nominal_algebra.py" --root superparser --resources "$R" --out "$O/nominal"
           fi
           git diff --stat
@@ -121,7 +124,7 @@ jobs:
           for group,n in [("novel1000",1000),("transfer500",500)]:
               a=load("baseline",group)
               assert len(a)==n
-              for variant in ("unspecialized","form-only","indexed","nominal","combined"):
+              for variant in ("unspecialized","form-only","indexed","semantic-only","nominal","combined"):
                   b=load(variant,group)
                   assert a.keys()==b.keys()
                   counts=Counter()
@@ -146,7 +149,7 @@ jobs:
                       "median_ms_baseline":median(x["wall_ms"] for x in a.values()),
                       "median_ms_candidate":median(y["wall_ms"] for y in b.values())}
           gold={}
-          for v in ("baseline","unspecialized","form-only","indexed","nominal","combined"):
+          for v in ("baseline","unspecialized","form-only","indexed","semantic-only","nominal","combined"):
               gold[v]=json.loads((Path("variants")/("legacy-erg-special-nom-"+v)/"gold/summary.json").read_text())
           assert len({s["sample_sha256"] for s in gold.values()})==1
           summary["gold"]=gold
