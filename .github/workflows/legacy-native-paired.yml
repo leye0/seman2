@@ -1,0 +1,120 @@
+name: Paired historical Seman2 and native ERG Novel-1000
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/legacy-native-paired.yml'
+      - 'superparser/scripts/compare_legacy_native.py'
+      - 'superparser/scripts/test_compare_legacy_native.py'
+      - 'superparser/research/novel_grammar_review/legacy_native_pairs.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  archived:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 44411552227
+          name: novel-reporting-v3-replay
+          github-token: ${{ github.token }}
+          path: archive-legacy
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 46777173040
+          name: native-erg-novel1000
+          github-token: ${{ github.token }}
+          path: archive-native
+      - name: Verify every frozen source, output and reviewed reading
+        run: |
+          PYTHONPATH=superparser python -m unittest scripts.test_compare_legacy_native -v
+          PYTHONPATH=superparser python -m scripts.compare_legacy_native --legacy archive-legacy --native archive-native --reviews superparser/research/novel_grammar_review/legacy_native_pairs.json --out "$RUNNER_TEMP/paired-archived"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paired-archived-1000
+          path: ${{ runner.temp }}/paired-archived/
+          retention-days: 90
+  fresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    env:
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: current
+      - uses: actions/checkout@v4
+        with:
+          ref: 99595036d49d3756d080b9e798d94640d73aae4c
+          persist-credentials: false
+          path: legacy
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned resources
+        run: |
+          set -euo pipefail
+          python -m pip install 'pydelphin==1.11.0'
+          mkdir -p "$RUNNER_TEMP/erg" "$RUNNER_TEMP/wordnet/dict"
+          curl -fL --retry 3 https://raw.githubusercontent.com/nltk/nltk_data/550b6625bcef1f2abff2ff770a5a0d272c9c6b2a/packages/corpora/wordnet.zip -o "$RUNNER_TEMP/wordnet.zip"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from zipfile import ZipFile
+          root = Path(os.environ["RUNNER_TEMP"])
+          with ZipFile(root/"wordnet.zip") as z:
+              for name in z.namelist():
+                  if name.startswith("wordnet/") and not name.endswith("/"):
+                      (root/"wordnet/dict"/Path(name).name).write_bytes(z.read(name))
+          PY
+          cd "$RUNNER_TEMP/erg"
+          curl -fL --retry 3 https://sweaglesw.org/linguistics/ace/download/ace-0.9.34-x86-64.tar.gz -o ace.tar.gz
+          tar -xzf ace.tar.gz
+          ACE_BIN="$(find "$PWD" -type f -name ace -executable -print -quit)"
+          test -n "$ACE_BIN"
+          echo "ACE_BIN=$ACE_BIN" >> "$GITHUB_ENV"
+          curl -fL --retry 3 https://github.com/delph-in/erg/releases/download/2025/erg-2025-x86-64-0.9.34.dat.bz2 -o erg.dat.bz2
+          bunzip2 erg.dat.bz2
+          echo "ERG_GRAMMAR=$PWD/erg.dat" >> "$GITHUB_ENV"
+          sha256sum "$ACE_BIN" erg.dat "$RUNNER_TEMP/wordnet.zip"
+      - name: Historical engine regression tests and all 1000 unchanged sources
+        working-directory: legacy
+        env:
+          PYTHONPATH: superparser
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          export WORDNET_DICT="$RUNNER_TEMP/wordnet/dict"
+          python -m unittest -q superparser.tests.test_novel_reporting_v3 superparser.tests.test_novel1000_grammar_repairs
+          python -m scripts.novel_source_reporting_v3 replay --group all --wordnet-dir "$WORDNET_DICT" --out-dir "$RUNNER_TEMP/fresh-legacy"
+          python -m scripts.smoke_layer1
+          python -m scripts.validate_direct_grammar --wordnet-dir "$WORDNET_DICT" --out "$RUNNER_TEMP/fresh-legacy/direct-grammar.json"
+      - name: Current engine regression tests and all 1000 unchanged sources
+        working-directory: current
+        env:
+          PYTHONPATH: superparser
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          python -m unittest discover -s superparser/tests
+          python -m scripts.benchmark_native_erg --ace "$ACE_BIN" --grammar "$ERG_GRAMMAR" --out-dir "$RUNNER_TEMP/fresh-native/erg-full"
+          python -m scripts.compare_legacy_native --legacy "$RUNNER_TEMP/fresh-legacy" --native "$RUNNER_TEMP/fresh-native" --reviews superparser/research/novel_grammar_review/legacy_native_pairs.json --out "$RUNNER_TEMP/paired-fresh"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paired-fresh-1000
+          path: |
+            ${{ runner.temp }}/fresh-legacy/
+            ${{ runner.temp }}/fresh-native/
+            ${{ runner.temp }}/paired-fresh/
+          retention-days: 90
