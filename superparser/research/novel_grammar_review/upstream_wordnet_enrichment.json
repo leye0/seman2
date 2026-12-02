@@ -1,0 +1,109 @@
+{
+  "schema": "seman2-native-enrichment-paired-review-v1",
+  "run": 46774024197,
+  "baseline_artifact": 15553354113,
+  "enriched_artifact": 15554692675,
+  "comparison_artifact": 15553079548,
+  "reviewer": "developer direct, preliminary, not independently adjudicated",
+  "selection": "Exact whole-source native first readings from changed cases; targeted diagnostic, not representative. All verdicts bound to source and native reading hashes. No benchmark examples become implementation rules.",
+  "cases": [
+    {
+      "case_id": "Q3-151",
+      "source_sha256": "19093c0e25c9cc521af509ea6e3cbab1c3fa2e8ad82330cab7a9e745958b0102",
+      "baseline": {
+        "reading_sha256": "3fe76d3653444c6030448004d9ff05375dcf32639549442ba9c6ad54b7fbeb5e",
+        "verdict": "perfect",
+        "note": "Both quantifies plural sisters, subject of past copula; enough modifies uncomfortable, derived by un-prefix from comfortable. Unexpressed sister/comfortable arguments are not grammatical errors."
+      },
+      "enriched": {
+        "reading_sha256": "18d553133fdb89d77db24359d81f2a27b2025ea4129c43dd22d54ac06e0e08ec",
+        "verdict": "perfect",
+        "note": "Same subject, tense and degree relation; explicit uncomfortable adjective replaces derivation; no whole grammatical gain."
+      }
+    },
+    {
+      "case_id": "Q3-51",
+      "source_sha256": "deef4e95244f420dbc98f05e582cf7110651edabe1a2f30bb0521a5b298bdb6c",
+      "baseline": {
+        "reading_sha256": "f12f5e332ae0482bcc1d99e3d4b4576ba4c45ed173e537a30c7192c505472a5c",
+        "verdict": "imperfect",
+        "note": "Traddles is singular proper name and subject of finite past acquiesced; reading treats it as plural common noun and acquiesced as reduced passive relative; root is fragment."
+      },
+      "enriched": {
+        "reading_sha256": "fcbc3bcc30dfcbc2e63adb1705b78bb68987cc893d653901434150937a796167",
+        "verdict": "imperfect",
+        "note": "Native acquiesce entry recovers finite past main clause and feelingly adjunct, but Traddles still plural common noun, not singular proper name. No full correction."
+      }
+    },
+    {
+      "case_id": "Q3-851",
+      "source_sha256": "ed023748f7f43bf39db9417dc4e4c669a30a70f4b77533dcab4465439ed23a15",
+      "baseline": {
+        "reading_sha256": "b2c065bf993a1bfc205128212f988f3fc7b86d07904d65aab8cf1fa5fca7bc97",
+        "verdict": "imperfect",
+        "note": "Correct quotative inversion and speech content, but sternly is a proper name compounded with the speaker rather than an adverb modifying said."
+      },
+      "enriched": {
+        "reading_sha256": "0b40db150ea1dd928127fafd37fef8b90a55e3c48c147760073d0e860e18d0c0",
+        "verdict": "imperfect",
+        "note": "Sternly is correctly an adverb of said, but quoted Clara becomes subject/ARG1 of say and Mr. Murdstone object/ARG2, reversing speaker and utterance. Tradeoff."
+      }
+    },
+    {
+      "case_id": "Q3-859",
+      "source_sha256": "c70c9f47f96b9d605d34f7df439f61d5ea7c4d6921702704635cc91a326d3ac2",
+      "baseline": {
+        "reading_sha256": "cbc7656fed5d04e7e4a6604e01e470bbd3cf047ad812977cbb3efc6b6e8e89a3",
+        "verdict": "imperfect",
+        "note": "Gingerbread is incorrectly a generic base-form verb under purpose infinitival to, rather than nominal complement of preposition to modifying partial."
+      },
+      "enriched": {
+        "reading_sha256": "9436e7dd43c3ceaca44852792bdce54510c7d6a5b77dfb2358af1c46e24ac003",
+        "verdict": "perfect",
+        "note": "Mr. Dick singular subject; past copula, very degree modifier of partial; to PP attached to adjective with gingerbread nominal object. Native food noun and mass/count inflection; MRS links PP to adjective event and noun. No significant grammatical error identified."
+      }
+    },
+    {
+      "case_id": "Q3-855",
+      "source_sha256": "a9a7c0f9efefff93eae0f2d21ae0bf4ec0fc8f2a76126883d469916607a0ab2b",
+      "baseline": {
+        "reading_sha256": "6b0ab05fd6a54d42008eb542195d84f216352ddab04bcbcd0ef194d7e9064f00",
+        "verdict": "unverified",
+        "note": "Miss Dartle correctly title plus proper name and vocative, I subject of past entreated with her object; whether loss of quoted-speech relation makes entire baseline imperfect requires context adjudication."
+      },
+      "enriched": {
+        "reading_sha256": "56e75608cd4c4968d10bda4b804392e0b49235480c1e54b3b672c867e4cc79f4",
+        "verdict": "imperfect",
+        "note": "Miss is imperative verb rather than honorific; implicit conjunction treats speech as independent command. Native entreat predicate improves lexical specificity but wrong speech structure."
+      }
+    },
+    {
+      "case_id": "Q3-547",
+      "source_sha256": "a6bfd4a6e1c9b8a532cbc9c0c3819fbd468a91d12989f59ae113b4476b6fa234",
+      "baseline": {
+        "reading_sha256": "7e0af7fe8529d6479142a6524a484286e99e9691213a49422b36a077082a3dee",
+        "verdict": "imperfect",
+        "note": "Rogue is the singular noun object of heard and old its adjective; baseline old is noun and rogue adjective, and addressing is attached as subordinate rather than controlled complement. Loss of coverage is not loss of a perfect reading."
+      },
+      "enriched": {
+        "reading_sha256": null,
+        "verdict": "failure",
+        "note": "No whole native result."
+      }
+    },
+    {
+      "case_id": "Q3-48",
+      "source_sha256": "e1d8d87aa829cc1501581150a795d1028e1be4ba8e64317a9c5b9e597488821e",
+      "baseline": {
+        "reading_sha256": "e1276cd13292865e70b40bbd0a1dff11aed57403a4f41811db87ec912e4134f6",
+        "verdict": "imperfect",
+        "note": "How my heart is torn is embedded interrogative complement of knew in an insubordinate optative if clause; reading instead has elliptical how complement and independent main clause my heart is torn."
+      },
+      "enriched": {
+        "reading_sha256": "1b178861ece5e25c2747a0175d296964f265b6a8238e8c814acd44ff4e73f84f",
+        "verdict": "imperfect",
+        "note": "Torn changes from passive verb to adjective but same erroneous split of embedded interrogative and conditional construction."
+      }
+    }
+  ]
+}
