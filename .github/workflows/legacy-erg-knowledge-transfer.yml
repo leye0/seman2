@@ -1,0 +1,131 @@
+name: Transfer ERG valence into historical Seman2
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/legacy-erg-knowledge-transfer.yml'
+      - 'superparser/scripts/transfer_erg_valence_to_legacy.py'
+permissions:
+  contents: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [baseline, transferred]
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      PYTHONPATH: superparser
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: current
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 99595036d49d3756d080b9e798d94640d73aae4c
+          path: legacy
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pinned dictionary and ERG lexical inventory
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/resources" "$RUNNER_TEMP/report"
+          cd "$RUNNER_TEMP/resources"
+          curl -fL --retry 3 https://raw.githubusercontent.com/nltk/nltk_data/550b6625bcef1f2abff2ff770a5a0d272c9c6b2a/packages/corpora/wordnet.zip -o wordnet.zip
+          echo 'cbda5ea6eef7f36a97a43d4a75f85e07fccbb4f23657d27b4ccbc93e2646ab59  wordnet.zip' | sha256sum -c -
+          python -m zipfile -e wordnet.zip .
+          curl -fL --retry 3 https://raw.githubusercontent.com/delph-in/erg/f017ef8e9237bf7261bd12f605c4fab3d363cc9b/lexicon.tdl -o lexicon.tdl
+          sha256sum wordnet.zip lexicon.tdl > "$RUNNER_TEMP/report/resources.sha256"
+          echo "WORDNET_DICT=$PWD/wordnet" >> "$GITHUB_ENV"
+      - name: Compile candidate lexical supplement
+        working-directory: legacy
+        run: |
+          set -euo pipefail
+          python "$GITHUB_WORKSPACE/current/superparser/scripts/transfer_erg_valence_to_legacy.py" --data superparser/data --wordnet "$WORDNET_DICT" --grammar "$RUNNER_TEMP/resources/lexicon.tdl" --out "$RUNNER_TEMP/report/acquisition"
+          if [ "${{ matrix.variant }}" = transferred ]; then
+            printf '\n' >> superparser/data/syntax_lexicon.jsonl
+            cat "$RUNNER_TEMP/report/acquisition/supplement.jsonl" >> superparser/data/syntax_lexicon.jsonl
+          fi
+          git diff --stat
+      - name: Direct grammar and negative controls
+        working-directory: legacy
+        run: |
+          python -m scripts.smoke_layer1
+          python -m scripts.validate_direct_grammar --wordnet-dir "$WORDNET_DICT" --out "$RUNNER_TEMP/report/direct-grammar.json"
+      - name: Full protected corpus and 500 historical transfer sources
+        working-directory: legacy
+        run: |
+          set -euo pipefail
+          python -m scripts.novel_source_reporting_v3 replay --group all --wordnet-dir "$WORDNET_DICT" --out-dir "$RUNNER_TEMP/report/novel1000"
+          python -m scripts.novel1500_exploratory replay --wordnet-dir "$WORDNET_DICT" --out-dir "$RUNNER_TEMP/report/transfer500"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: legacy-erg-transfer-${{ matrix.variant }}
+          path: ${{ runner.temp }}/report/
+          retention-days: 90
+  compare:
+    needs: replay
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: legacy-erg-transfer-baseline
+          path: baseline
+      - uses: actions/download-artifact@v4
+        with:
+          name: legacy-erg-transfer-transferred
+          path: transferred
+      - name: Pair exact source and complete selected outputs
+        run: |
+          python - <<'PY'
+          import json
+          from collections import Counter
+          from pathlib import Path
+          from hashlib import sha256
+          from statistics import median
+          def load(root, group):
+              rows = {}
+              for path in (Path(root)/group).glob("novel-*-parses.jsonl"):
+                  if path.name == "novel-1030-parses.jsonl":
+                      continue
+                  for line in path.read_text().splitlines():
+                      r = json.loads(line)
+                      k = r["transfer_id"]
+                      if k in rows:
+                          raise ValueError("Duplicate case")
+                      rows[k] = r
+              return rows
+          out = Path("comparison")
+          out.mkdir()
+          summary = {}
+          for group,n in [("novel1000",1000),("transfer500",500)]:
+              a,b = load("baseline",group),load("transferred",group)
+              assert len(a)==len(b)==n and a.keys()==b.keys()
+              counts = Counter()
+              with (out/(group+".jsonl")).open("w") as f:
+                  for k,x in a.items():
+                      y = b[k]
+                      for key in ("source_text","book_id","structural_core_source_span"):
+                          assert x[key]==y[key], (k,key)
+                      old = x["status"]=="complete"
+                      new = y["status"]=="complete"
+                      same = x["tree"]==y["tree"] and x["selected_graph"]==y["selected_graph"]
+                      counts["same" if old and new and same else "changed" if old and new else "recovered" if new else "lost" if old else "neither"] += 1
+                      if not same or old!=new:
+                          f.write(json.dumps({"id":k,"source":x["source_text"],"source_sha256":sha256(x["source_text"].encode()).hexdigest(),"baseline":x,"transferred":y},ensure_ascii=False)+"\n")
+              summary[group] = {"cases":n,"transitions":dict(counts),"baseline_complete":sum(x["status"]=="complete" for x in a.values()),"transferred_complete":sum(y["status"]=="complete" for y in b.values()),"median_ms_baseline":median(x["wall_ms"] for x in a.values()),"median_ms_transferred":median(y["wall_ms"] for y in b.values())}
+          (out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n")
+          print(json.dumps(summary,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: legacy-erg-transfer-comparison
+          path: comparison/
+          retention-days: 90
