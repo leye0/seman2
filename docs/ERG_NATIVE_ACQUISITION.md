@@ -49,3 +49,55 @@ reading and replaced the inappropriate signature-union gate with a native
 parsing-only port of independent corpus-attested entries. The baseline SEM-I
 is unchanged for the upstream variant; generation and SEM-I completeness are
 not certified. Guarded and baseline can continue even if upstream is empty.
+
+## Completed comparison and next controlled experiment
+
+Run 46774024197 succeeded for all three variants. The guarded variant
+retains 925 identical tree/MRS results, changes 31, loses 1, and has
+43 shared failures (956 covered). The upstream parsing-only inventory
+contains 1,853 entries; it retains 917 identical tree/MRS results,
+changes 39, loses 1 and recovers 1 (957 covered, 42 shared failures).
+These are diagnostics, not correctness. The paired upstream review is
+in `superparser/research/novel_grammar_review/upstream_wordnet_enrichment.json`.
+The recovered Q3-772 dialogue remains incorrect; the lost Q3-547
+baseline is already grammatically incorrect. Q3-859 is an actual
+preliminary imperfect-to-perfect transition. Do not activate either
+inventory in production.
+
+The upstream held-out GUM dev/test probes have 85 target tokens; the
+new native predicate occurs at rank one for 51 and in any returned
+reading for 62. The surface POS diagnostic rises from 13 to 53; this
+does not certify the whole analysis. The guarded inventory's held-out
+probe has 87 target tokens and reports zero exact new predicates at
+rank one; investigate independently before claiming a lexical gain.
+
+### Native lexical filtering and ranking
+
+In pinned ERG 2025, `lfr.tdl` defines `generic_non_ne+native_lfr`:
+a native lexical edge suppresses generic non-NE edges at the same chart
+position, irrespective of broad grammatical category. This mechanism
+can remove viable generic hypotheses when an inventory gains a native
+entry. See https://delph-in.github.io/docs/garage/ChartMapping/ and
+https://github.com/delph-in/erg/blob/2025/lfr.tdl.
+
+The new experimental workflow `erg-native-filter-ablation.yml` disables
+only that existing rule, with a literal source-state assertion, in both
+original ERG and upstream-enriched ERG. The existing named-entity and
+all other filtering rules are unchanged. It recompiles and runs the full
+frozen corpus, retained tests and held-out probes; reuses the two
+matching filter-on artifacts from 46774024197, verifies resource,
+inventory, ACE and manifest identities, and compares three paired
+conditions. The design separates effects of the native filter itself
+from the lexical extension. This is an ablation, not a proposed
+production grammar or a benchmark-specific correction. It may increase
+ambiguity and resource exhaustion; retain those failures.
+
+The native MaxEnt model is byte-identical (Git blob
+c6ec96b75b53a24ec989a56e542da10ae16132f4) between the 2025 source and
+the experimental WordNet commit. Native FFTB training is documented
+at https://delph-in.github.io/docs/tools/FftbTop/ (art/mkprof, ffmaster,
+ffworker). Investigate tool-version compatibility first: the public
+acetools bundle currently listed tops out at 0.9.31, whereas our ACE
+is 0.9.34. No model has been retrained in this iteration. Train only
+on independent gold profiles, never Novel-1000; separate ranking
+improvement from coverage and validate exact changed readings.
