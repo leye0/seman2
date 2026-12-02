@@ -66,6 +66,8 @@ def install(root,out,lexical=True):
         if _c.category != "V":
             continue
         _f = _c.features.as_dict()
+        if not isinstance(_f.get("vform"), str):
+            continue
         _v = _f.get("subcat")
         _vs = _v if isinstance(_v, (list, tuple)) else [_v]
         for _val in _vs:
