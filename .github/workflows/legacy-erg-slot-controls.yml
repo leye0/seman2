@@ -1,0 +1,56 @@
+name: ERG slot composition independent controls and gold
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/legacy-erg-slot-controls.yml'
+      - 'superparser/scripts/evaluate_legacy_relative_slots.py'
+permissions:
+  contents: read
+jobs:
+  controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: superparser
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: current
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: legacy
+          ref: 99595036d49d3756d080b9e798d94640d73aae4c
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Acquire independent frozen resources
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/resources"
+          cd "$RUNNER_TEMP/resources"
+          curl -fL --retry 3 https://raw.githubusercontent.com/nltk/nltk_data/550b6625bcef1f2abff2ff770a5a0d272c9c6b2a/packages/corpora/wordnet.zip -o wordnet.zip
+          echo 'cbda5ea6eef7f36a97a43d4a75f85e07fccbb4f23657d27b4ccbc93e2646ab59  wordnet.zip' | sha256sum -c -
+          python -m zipfile -e wordnet.zip .
+          curl -fL --retry 3 https://raw.githubusercontent.com/delph-in/erg/f017ef8e9237bf7261bd12f605c4fab3d363cc9b/lexicon.tdl -o lexicon.tdl
+          curl -fL --retry 3 https://raw.githubusercontent.com/delph-in/erg/f017ef8e9237bf7261bd12f605c4fab3d363cc9b/syntax.tdl -o syntax.tdl
+          curl -fL --retry 3 https://raw.githubusercontent.com/UniversalDependencies/UD_English-EWT/491be069d36e378f67c29f183699eea88308ea42/en_ewt-ud-test.conllu -o ewt-test.conllu
+          echo "WORDNET_DICT=$PWD/wordnet" >> "$GITHUB_ENV"
+      - name: Run both versions on same machine and identical targets
+        working-directory: legacy
+        run: |
+          set -euo pipefail
+          EVAL="$GITHUB_WORKSPACE/current/superparser/scripts/evaluate_legacy_relative_slots.py"
+          COMPILE="$GITHUB_WORKSPACE/current/superparser/scripts/transfer_erg_slot_composition.py"
+          python "$EVAL" --wordnet "$WORDNET_DICT" --source "$RUNNER_TEMP/resources/ewt-test.conllu" --out "$RUNNER_TEMP/relative-report/baseline"
+          python "$COMPILE" --root superparser --syntax "$RUNNER_TEMP/resources/syntax.tdl" --lexicon "$RUNNER_TEMP/resources/lexicon.tdl" --out "$RUNNER_TEMP/relative-report/compiler" --apply
+          python "$EVAL" --wordnet "$WORDNET_DICT" --source "$RUNNER_TEMP/resources/ewt-test.conllu" --out "$RUNNER_TEMP/relative-report/transferred"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relative-slot-controls
+          path: ${{ runner.temp }}/relative-report
+          retention-days: 90
